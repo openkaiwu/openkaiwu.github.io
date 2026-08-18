@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="我的 GitHub 项目汇总页 —— 这里展示我的开源项目与作品。" />
+  <title>我的 GitHub 项目</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a class="nav__brand" href="#">你的名字</a>
+      <div class="nav__links">
+        <a href="#projects">项目</a>
+        <a href="https://github.com/你的用户名" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero：个人简介区，按需替换姓名、简介和链接 -->
+    <section class="hero">
+      <div class="container hero__inner">
+        <div class="hero__avatar" aria-hidden="true">
+          <img src="https://github.com/你的用户名.png?size=200" alt="" />
+        </div>
+        <h1 class="hero__name">你好，我是你的名字</h1>
+        <p class="hero__tagline">这里放一句话简介，比如“热爱开源的后端工程师，喜欢用代码解决问题。”</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="https://github.com/你的用户名" target="_blank" rel="noopener">GitHub 主页</a>
+          <a class="btn btn--ghost" href="mailto:you@example.com">联系我</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 项目列表区：卡片由 assets/js/main.js 根据 projects.js 自动渲染 -->
+    <section id="projects" class="projects container">
+      <h2 class="section-title">我的项目</h2>
+      <div id="project-grid" class="project-grid"><!-- 项目卡片渲染于此 --></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="footer-year">2026</span> 你的名字 · <a href="https://github.com/你的用户名" target="_blank" rel="noopener">GitHub</a></p>
+    </div>
+  </footer>
+
+  <!-- 项目数据在前，渲染逻辑在后 -->
+  <script src="assets/js/projects.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
