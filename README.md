@@ -38,28 +38,18 @@
 
 ## 部署到 GitHub Pages
 
-本项目已部署到组织仓库 `openkaiwu/.github`，站点访问地址为 `https://openkaiwu.github.io/`。
+站点已部署在组织仓库 **`openkaiwu/openkaiwu.github.io`** 的 `main` 分支，访问地址为 **`https://openkaiwu.github.io/`**（组织根域名）。GitHub 对 `<owner>.github.io` 仓库会自动从 `main` 分支启用 Pages，无需手动配置。
 
-方式：在 `.github` 仓库的 **`gh-pages` 分支**存放站点文件（`main` 分支保留组织主页简介 `profile/README.md`，互不冲突）。
+> 说明：组织主页 `github.com/openkaiwu` 由 `.github` 仓库的 `profile/README.md` 驱动，与本站点仓库互不干扰。
+
+推送更新：
 
 ```bash
-# 1. 关联远程仓库
-git remote add origin https://github.com/openkaiwu/.github.git
-
-# 2. 创建并推送 gh-pages 分支（内容在分支根目录）
-git checkout -b gh-pages
-git push -u origin gh-pages
-git checkout main
+git remote add site https://github.com/openkaiwu/openkaiwu.github.io.git
+git push -u site main
 ```
 
-然后在 GitHub 仓库页面：
-
-1. 进入 **Settings → Pages**
-2. **Source** 选择 **Deploy from a branch**
-3. **Branch** 选择 `gh-pages`，目录选择 `/ (root)`
-4. 点击 **Save**
-
-稍等一两分钟，即可访问 `https://openkaiwu.github.io/`。
+稍等一两分钟构建完成，即可访问 `https://openkaiwu.github.io/`。
 
 ## 目录结构
 
