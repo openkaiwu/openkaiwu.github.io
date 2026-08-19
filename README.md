@@ -7,7 +7,7 @@
 > 品牌名：**开物**，取自《天工开物》，寓意以匠心造物、物尽其用。
 
 1. **替换占位信息**
-   - 打开 `index.html`，把「你的组织名」「hello@example.com」「你的账号」等占位内容替换成你自己的。
+   - 打开 `index.html`，把「hello@example.com」「你的账号」等占位内容替换成你自己的。
 2. **维护产品列表**
    - 打开 `assets/js/products.js`，编辑 `PRODUCTS` 数组即可增删改产品，页面卡片会自动渲染，无需改动 HTML/CSS。
    - 每个产品字段：`name`（名称）、`icon`（图标 emoji）、`category`（分类，用于筛选）、`description`（描述）、`tags`（标签）、`repo`（源码地址）、`demo`（演示地址）、`featured`（是否精选置顶）、`status`（状态：`stable` / `beta` / `experimental`）。
@@ -38,22 +38,15 @@
 
 ## 部署到 GitHub Pages
 
-有两种常见方式，任选其一。
+本项目已部署到组织仓库 `openkaiwu/.github`，站点访问地址为 `https://openkaiwu.github.io/`。
 
-### 方式一：根目录 + `gh-pages` 分支（推荐）
+方式：在 `.github` 仓库的 **`gh-pages` 分支**存放站点文件（`main` 分支保留组织主页简介 `profile/README.md`，互不冲突）。
 
 ```bash
-# 1. 初始化并提交（如果尚未做）
-git init
-git add .
-git commit -m "init product page"
+# 1. 关联远程仓库
+git remote add origin https://github.com/openkaiwu/.github.git
 
-# 2. 在 GitHub 上新建同名仓库（如 gitpage），然后关联并推送 main 分支
-git remote add origin https://github.com/你的组织名/gitpage.git
-git branch -M main
-git push -u origin main
-
-# 3. 创建 gh-pages 分支并推送
+# 2. 创建并推送 gh-pages 分支（内容在分支根目录）
 git checkout -b gh-pages
 git push -u origin gh-pages
 git checkout main
@@ -66,14 +59,7 @@ git checkout main
 3. **Branch** 选择 `gh-pages`，目录选择 `/ (root)`
 4. 点击 **Save**
 
-稍等一两分钟，即可访问 `https://你的组织名.github.io/gitpage/`。
-
-### 方式二：`docs/` 目录 + `main` 分支
-
-1. 把 `index.html`、`assets/`、`favicon.svg` 移动到一个 `docs/` 目录下。
-2. 在 GitHub 仓库 **Settings → Pages → Source** 中选择 **Deploy from a branch**，**Branch** 选 `main`，目录选 `/docs`，保存即可。
-
-> 提示：修改仓库后重新发布，请到 **Actions** 页面查看构建状态，成功后页面才会更新。
+稍等一两分钟，即可访问 `https://openkaiwu.github.io/`。
 
 ## 目录结构
 
