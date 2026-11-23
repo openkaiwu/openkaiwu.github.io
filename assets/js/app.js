@@ -30,19 +30,75 @@
   });
   syncThemeBtn();
 
-  /* ---------------- 顶栏滚动状态 ---------------- */
+  /* ---------------- 顶栏滚动状态 / 进度条 / 回到顶部 ---------------- */
   const head = $("#siteHead");
+  const progress = $("#scrollProgress");
+  const toTop = $("#toTop");
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
-      head.dataset.scrolled = String(window.scrollY > 8);
+      const y = window.scrollY;
+      head.dataset.scrolled = String(y > 8);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress && max > 0) progress.style.transform = `scaleX(${Math.min(1, y / max)})`;
+      toTop.hidden = y < 640;
       ticking = false;
     });
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+
+  toTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* ---------------- 导航当前位置高亮 ---------------- */
+  const spyLinks = $$(".head-nav a[data-spy]");
+  const spyTargets = spyLinks
+    .map((a) => document.getElementById(a.dataset.spy))
+    .filter(Boolean);
+  const setCurrent = (id) =>
+    spyLinks.forEach((a) => a.setAttribute("aria-current", String(a.dataset.spy === id)));
+  if ("IntersectionObserver" in window && spyTargets.length) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) setCurrent(en.target.id);
+        });
+      },
+      { rootMargin: "-38% 0px -55% 0px", threshold: 0 }
+    );
+    spyTargets.forEach((el) => spy.observe(el));
+  }
+
+  /* ---------------- 移动端菜单 ---------------- */
+  const menuBtn = $("#menuBtn");
+  menuBtn.addEventListener("click", () => {
+    const open = head.dataset.navOpen === "true";
+    head.dataset.navOpen = String(!open);
+    menuBtn.setAttribute("aria-expanded", String(!open));
+    menuBtn.setAttribute("aria-label", open ? "打开菜单" : "关闭菜单");
+  });
+  // 点击导航链接后自动收起
+  $$(".head-nav a", document).forEach((a) =>
+    a.addEventListener("click", () => {
+      if (head.dataset.navOpen === "true") {
+        head.dataset.navOpen = "false";
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.setAttribute("aria-label", "打开菜单");
+      }
+    })
+  );
+  document.addEventListener("click", (e) => {
+    if (head.dataset.navOpen !== "true") return;
+    if (!head.contains(e.target)) {
+      head.dataset.navOpen = "false";
+      menuBtn.setAttribute("aria-expanded", "false");
+      menuBtn.setAttribute("aria-label", "打开菜单");
+    }
+  });
 
   /* ---------------- 筛选标签 ---------------- */
   const chipsEl = $("#chips");
@@ -188,7 +244,10 @@
   const dScroll = $("#detailScroll");
   const dImg = $("#detailImg");
   const dFrame = $(".detail__frame");
+  const galPrev = $("#galPrev");
+  const galNext = $("#galNext");
   let lastFocus = null;
+  let curShot = null; // { p, index }
 
   const ICON = {
     github:
@@ -202,18 +261,42 @@
   function setShot(index, p) {
     const shot = p.shots[index];
     if (!shot) return;
+    curShot = { p, index };
     dImg.src = shot.src;
     dImg.alt = `${p.name}：${shot.caption}`;
     $("#detailCaption").textContent = shot.caption;
     $$(".detail__thumb", $("#detailThumbs")).forEach((b, i) =>
       b.setAttribute("aria-pressed", String(i === index))
     );
+    const multi = p.shots.length > 1;
+    galPrev.hidden = !multi;
+    galNext.hidden = !multi;
   }
+
+  const stepShot = (dir) => {
+    if (!curShot) return;
+    const p = curShot.p;
+    const n = p.shots.length;
+    if (n < 2) return;
+    setShot((curShot.index + dir + n) % n, p);
+  };
+  galPrev.addEventListener("click", () => stepShot(-1));
+  galNext.addEventListener("click", () => stepShot(1));
+
+  document.addEventListener("keydown", (e) => {
+    if (!detail.open) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    e.preventDefault();
+    stepShot(e.key === "ArrowRight" ? 1 : -1);
+  });
 
   function openDetail(id) {
     const p = PRODUCTS.find((x) => x.id === id);
     if (!p) return;
     lastFocus = document.activeElement;
+    curShot = null;
     $("#detailCat").textContent = `${p.category} · ${p.platforms.join(" / ")}`;
     $("#detailTitle").textContent = `${p.name} · ${p.cn}`;
     $("#detailTagline").textContent = p.tagline;
@@ -298,9 +381,9 @@
   $("#detailClose").addEventListener("click", closeDetail);
 
   detail.addEventListener("click", (e) => {
-    const r = detail.getBoundingClientRect();
-    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    if (!inside) closeDetail();
+    // 点击 ::backdrop 时事件 target 是 dialog 本身；键盘/程序化触发按钮的
+    // click 事件 clientX/Y 为 0，用坐标判断会误关，故用 target 判断更可靠。
+    if (e.target === detail) closeDetail();
   });
 
   detail.addEventListener("close", () => {

@@ -59,22 +59,27 @@
       <span class="brand__text">开物<em>OpenKaiwu</em></span>
     </a>
 
-    <nav class="head-nav" aria-label="站内导航">
-      <a href="#products">产品</a>
-      <a href="#principles">原则</a>
-      <a href="#about">关于</a>
+    <nav class="head-nav" id="headNav" aria-label="站内导航">
+      <a href="#products" data-spy="products">产品</a>
+      <a href="#principles" data-spy="principles">原则</a>
+      <a href="#about" data-spy="about">关于</a>
     </nav>
 
     <div class="head-actions">
       <a class="icon-btn" href="https://github.com/openkaiwu" target="_blank" rel="noopener" title="GitHub 组织" aria-label="GitHub 组织">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M12 1.8a10.2 10.2 0 0 0-3.23 19.88c.51.09.7-.22.7-.44v-1.7c-2.84.62-3.44-1.2-3.44-1.2-.47-1.18-1.14-1.5-1.14-1.5-.93-.63.07-.62.07-.62 1.03.07 1.57 1.06 1.57 1.06.92 1.56 2.4 1.11 2.99.85.09-.66.36-1.11.65-1.37-2.27-.26-4.65-1.14-4.65-5.05 0-1.12.4-2.03 1.05-2.75-.11-.26-.46-1.3.1-2.71 0 0 .86-.28 2.81 1.05a9.7 9.7 0 0 1 5.12 0c1.95-1.33 2.8-1.05 2.8-1.05.56 1.41.21 2.45.1 2.71.65.72 1.05 1.63 1.05 2.75 0 3.92-2.38 4.79-4.66 5.04.37.32.7.94.7 1.9v2.81c0 .23.19.54.71.44A10.2 10.2 0 0 0 12 1.8Z"/></svg>
       </a>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="headNav">
+        <svg class="i-burger" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="i-close" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
       <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="切换到深色模式" title="切换主题">
         <svg class="i-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
         <svg class="i-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1Z"/></svg>
       </button>
     </div>
   </div>
+  <div class="scroll-progress" aria-hidden="true"><i id="scrollProgress"></i></div>
 </header>
 
 <main id="top">
@@ -301,6 +306,12 @@
     <div class="detail__gallery" id="detailGallery">
       <figure class="detail__frame">
         <img id="detailImg" alt="" />
+        <button class="gal-nav gal-nav--prev" id="galPrev" type="button" aria-label="上一张截图" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+        </button>
+        <button class="gal-nav gal-nav--next" id="galNext" type="button" aria-label="下一张截图" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>
+        </button>
       </figure>
       <div class="detail__gal-foot">
         <p class="detail__caption" id="detailCaption"></p>
@@ -334,6 +345,10 @@
     <div class="detail__actions" id="detailActions"></div>
   </div>
 </dialog>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+</button>
 
 </body>
 </html>
