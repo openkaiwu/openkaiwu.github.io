@@ -2,15 +2,20 @@
 
 `https://openkaiwu.github.io/` 的源码。纯静态 HTML / CSS / JS，无构建、无依赖、离线可开，直接部署到 GitHub Pages。
 
-页面展示组织下 5 个真实开源项目，内容取自各自仓库的 README：
+页面展示 10 款产品，功能与平台信息来自产品发布页和项目文档。产品详情可以独立展示，无需提供仓库或下载地址。
 
 | 产品 | 说明 | 形态 |
 | --- | --- | --- |
 | Rhiza · 根系 | 面向长期协作的上下文工作空间 | Web |
-| NetScope | Windows 端口管理与可视化网络诊断 | Windows |
-| AI Hub | 自部署的 AI 额度看板与跨端便笺 | Web / Android / Windows |
+| NetScope | 端口、进程和系统状态监测 | Windows / macOS / Linux / CLI |
+| AI Hub | AI 额度看板、用量趋势和提醒 | Windows / macOS / Linux / Android / Web |
 | DouyinIngest | 抖音采集、转写与 Word 交付流水线 | CLI |
 | OOTD · 明天穿什么 | 本地衣橱与穿搭推荐 | Android |
+| MonitorBar | 显示器调节与屏幕时间 | macOS / Windows |
+| Local Memory Hub · 长期记忆 | 本地记忆库与只读检索 | Windows |
+| 时区切换 | 北京与洛杉矶系统时区切换 | Android |
+| 相机和镜头大全 | 器材资料与实物比例对比 | Windows / Android / Web |
+| PhotoVault · 光影档案库 | 跨盘时间线、中文搜图与查重 | Windows |
 
 ## 目录结构
 
@@ -19,16 +24,16 @@
 ├── index.html              # 页面骨架（导航 / Hero / 产品 / 原则 / 关于 / 页脚 / 详情弹层）
 ├── assets/
 │   ├── css/style.css       # 全部样式；设计变量集中在 :root 与 [data-theme="dark"]
-│   ├── js/products.js      # 产品数据（增删改产品只改这里）
+│   ├── js/products.js      # 产品数据和平台筛选项
 │   ├── js/app.js           # 渲染、筛选、搜索、详情弹层、主题切换
-│   └── img/                # 产品截图（来自各项目仓库）与分享图
+│   └── img/                # 产品截图与分享图
 ├── favicon.svg
 └── README.md
 ```
 
 ## 维护产品
 
-只改 `assets/js/products.js` 中的 `PRODUCTS` 数组，页面会自动生成卡片、筛选计数和详情页。
+修改 `assets/js/products.js` 中的 `PRODUCTS` 数组，页面会自动生成卡片、筛选计数和详情页。同步更新 `index.html` 中的无脚本列表、静态计数和分享摘要。
 
 ```js
 {
@@ -37,9 +42,9 @@
   cn: "网络与性能透视",
   tagline: "谁占了端口，谁拖慢了电脑",   // 卡片上一句话
   category: "系统与网络",          // 卡片右上角分类
-  platforms: ["Windows"],         // 参与筛选：Windows / Web / Android / CLI
-  status: { label: "预发布", tone: "beta" },  // tone: stable | beta | preview
-  version: "v1.1.0",
+  platforms: ["Windows", "macOS", "Linux", "CLI"],
+  status: { label: "可用", tone: "stable" },  // tone: stable | beta | preview
+  version: "桌面 1.8.0 / CLI 1.9.0",
   summary: "详情页导语",
   highlights: ["能力名：一句说明", "..."],   // 详情页「它能做什么」，冒号前的部分会加粗
   stack: ["C#", "WPF"],
@@ -47,11 +52,11 @@
   cover: "assets/img/netscope-port.jpg",
   coverFit: "desktop",            // desktop | phone | terminal
   shots: [{ src: "assets/img/xxx.jpg", caption: "截图说明" }],
-  links: { repo: "...", download: "...", docs: "..." }  // 后两项可省略
+  // links 是可选项。仅填写需要公开的 repo、download 或 docs 地址。
 }
 ```
 
-`coverFit` 决定封面形态：`desktop` 直接铺满；`phone` 以手机框形式居中裁切；`terminal` 用 `coverTerminal` 里的真实命令渲染终端窗口（无需图片）。
+`coverFit` 支持四种封面。桌面截图用 `desktop`，手机截图用 `phone`，终端示例用 `terminal` 和 `coverTerminal`。时区切换的 `clocks` 封面通过浏览器在本机显示两地时间。
 
 新增平台时，同步在文件末尾的 `PLATFORM_FILTERS` 里加一项，筛选按钮与计数会自动更新。
 

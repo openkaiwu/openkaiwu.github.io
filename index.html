@@ -4,18 +4,18 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>开物 OpenKaiwu · 以匠心造物，做真正上手的开源工具</title>
-<meta name="description" content="开物（OpenKaiwu）是一组面向真实工作与生活的开源工具：AI 上下文工作空间 Rhiza、Windows 端口与性能透视 NetScope、跨端 AI 额度看板 AI Hub、抖音内容流水线 DouyinIngest、穿搭应用 OOTD。本地优先，源码开放。" />
+<meta name="description" content="浏览开物 OpenKaiwu 的十款工具，涵盖 AI 协作与额度管理、系统诊断、显示器控制、时区切换、摄影器材对比和本地照片整理。按平台查找，查看功能、截图与使用条件。" />
 <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)" />
 <link rel="canonical" href="https://openkaiwu.github.io/" />
 
 <meta property="og:type" content="website" />
-<meta property="og:title" content="开物 OpenKaiwu · 五个开源工具" />
-<meta property="og:description" content="从 AI 协作的上下文，到 Windows 的端口与性能；从抖音逐字稿，到明天穿什么——都先在你自己的机器上跑起来。" />
+<meta property="og:title" content="开物 OpenKaiwu · 十款实用工具" />
+<meta property="og:description" content="管理 AI 额度，找回项目进度，比较相机大小，整理散落在多个硬盘上的照片。按平台探索开物的产品。" />
 <meta property="og:url" content="https://openkaiwu.github.io/" />
-<meta property="og:image" content="https://openkaiwu.github.io/assets/img/og-cover.jpg" />
+<meta property="og:image" content="https://openkaiwu.github.io/assets/img/og-cover.jpg?v=10" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://openkaiwu.github.io/assets/img/og-cover.jpg" />
+<meta name="twitter:image" content="https://openkaiwu.github.io/assets/img/og-cover.jpg?v=10" />
 
 <script>
   /* 首屏前定主题，避免深色模式闪白 */
@@ -28,9 +28,9 @@
 </script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="apple-touch-icon" href="favicon.svg" />
-<link rel="stylesheet" href="assets/css/style.css" />
-<script src="assets/js/products.js" defer></script>
-<script src="assets/js/app.js" defer></script>
+<link rel="stylesheet" href="assets/css/style.css?v=10" />
+<script src="assets/js/products.js?v=10" defer></script>
+<script src="assets/js/app.js?v=10" defer></script>
 
 <script type="application/ld+json">
 {
@@ -40,7 +40,7 @@
   "alternateName": "OpenKaiwu",
   "url": "https://openkaiwu.github.io/",
   "logo": "https://openkaiwu.github.io/favicon.svg",
-  "description": "开物（OpenKaiwu）是一组面向真实工作与生活的开源工具，本地优先、源码开放。",
+  "description": "开物（OpenKaiwu）开发面向日常工作与生活的实用工具。",
   "sameAs": ["https://github.com/openkaiwu"]
 }
 </script>
@@ -88,15 +88,14 @@
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>开源产品系列 · 五个项目</p>
+        <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>开物产品系列 · <span data-product-count>10</span> 款工具</p>
         <h1 class="hero__title">以匠心造物，<br />做<span class="mark">真正上手</span>的<br />开源工具。</h1>
         <p class="lede">
-          开物（OpenKaiwu）是一组面向真实工作与生活的开源工具。从 AI 协作的上下文，到 Windows 的端口与性能；
-          从抖音逐字稿，到明天穿什么——都先在你自己的机器上跑起来。
+          这周的 AI 额度用在了哪几天？哪台相机更适合随身带？几年前拍的照片还在哪块硬盘上？开物的每一款工具，都从这样一个具体问题开始。
         </p>
         <div class="hero__actions">
           <a class="btn btn--primary" href="#products">
-            浏览五个产品
+            浏览全部产品
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg>
           </a>
           <a class="btn btn--ghost" href="https://github.com/openkaiwu" target="_blank" rel="noopener">
@@ -105,8 +104,8 @@
           </a>
         </div>
         <dl class="hero__stats">
-          <div><dt>开源产品</dt><dd>5<small>个</small></dd></div>
-          <div><dt>运行形态</dt><dd>4<small>种</small></dd></div>
+          <div><dt>产品</dt><dd><span data-product-count>10</span><small>款</small></dd></div>
+          <div><dt>运行形态</dt><dd><span data-platform-count>6</span><small>种</small></dd></div>
           <div><dt>公开仓库</dt><dd>7<small>个</small></dd></div>
           <div><dt>遥测埋点</dt><dd>0<small>个</small></dd></div>
         </dl>
@@ -135,9 +134,9 @@
       <header class="section__head">
         <p class="kicker"><span>01</span>产品</p>
         <div class="section__head-row">
-          <h2 class="section__title">五个项目，<br class="br-m" />各自解决一件具体的事。</h2>
+          <h2 class="section__title">按平台查找工具</h2>
           <p class="section__desc">
-            按运行形态筛选，或直接搜索。每张卡片都能展开完整介绍——包括它<strong>现在还做不到什么</strong>。
+            也可以搜“时区”“查重”或“端口”。选择一款产品，了解它的功能和使用条件。
           </p>
         </div>
       </header>
@@ -146,7 +145,7 @@
         <div class="chips" id="chips" role="group" aria-label="按运行形态筛选"></div>
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.8 15.8 4 4"/></svg>
-          <input id="searchInput" type="search" placeholder="搜索产品、技术栈…" aria-label="搜索产品" autocomplete="off" spellcheck="false" />
+          <input id="searchInput" type="search" placeholder="搜索产品、功能或技术栈" aria-label="搜索产品" autocomplete="off" spellcheck="false" />
           <button class="search__clear" id="searchClear" type="button" aria-label="清空搜索" hidden>
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
           </button>
@@ -164,10 +163,15 @@
       <noscript>
         <ul class="noscript-list">
           <li><a href="https://github.com/openkaiwu/Rhiza-Dev">Rhiza · 根系</a> — 面向长期协作的上下文工作空间</li>
-          <li><a href="https://github.com/openkaiwu/NetScope">NetScope</a> — Windows 端口管理与网络诊断</li>
-          <li><a href="https://github.com/openkaiwu/AI-dashboard">AI Hub</a> — 自部署的 AI 额度看板与跨端便笺</li>
+          <li><strong>NetScope</strong> — 在 Windows 和 Mac 桌面或 Linux 和 Mac 终端查看端口、进程与系统负载。</li>
+          <li><strong>AI Hub</strong> — 在电脑、手机和网页上查看 AI 剩余额度，对比用量并设置提醒。</li>
           <li><a href="https://github.com/openkaiwu/douyin-ingest">DouyinIngest</a> — 抖音采集、转写与 Word 交付流水线</li>
           <li><a href="https://github.com/openkaiwu/OOTD">OOTD</a> — 本地衣橱与穿搭推荐</li>
+          <li><strong>MonitorBar</strong> — 从 macOS 菜单栏或 Windows 托盘调节亮度、色温并查看屏幕时间。</li>
+          <li><strong>Local Memory Hub · 长期记忆</strong> — 在 Windows 上管理项目摘要和原文，支持 Codex 只读查阅。</li>
+          <li><strong>时区切换</strong> — 在 Android 手机上快速切换北京时间和洛杉矶时间。</li>
+          <li><strong>相机和镜头大全</strong> — 在 Windows、Android 和网页上查看器材参数，按实物比例对比机身大小。</li>
+          <li><strong>PhotoVault · 光影档案库</strong> — 在 Windows 上按时间浏览多块硬盘中的照片，支持中文搜图和照片查重。</li>
         </ul>
       </noscript>
     </div>
@@ -203,7 +207,7 @@
         <article class="principle">
           <span class="principle__num">04</span>
           <h3>开放共建</h3>
-          <p>源码放在 GitHub 上，Issue 与 PR 一直开着。用不上可以改，改得动可以提；我们更在意它是否真的解决了问题。</p>
+          <p>对于已经公开的项目，欢迎在 GitHub 上反馈使用中遇到的问题、提出建议或贡献代码。</p>
         </article>
       </div>
     </div>
@@ -220,8 +224,8 @@
           宋应星在序里写下一句很轻的话——「此书于功名进取，毫不相关也」。
         </p>
         <p>
-          我们借这个名字提醒自己：不追热闹，只问东西好不好用。所以这五个项目都不大，
-          但都在真实使用里迭代——NetScope 的性能归因来自一次次「刚才卡了」的标记，
+          我们借这个名字提醒自己，工具好不好用，要看日常使用中遇到的问题有没有解决。
+          NetScope 的性能归因来自一次次「刚才卡了」的标记，
           OOTD 的每日三套来自真实的衣柜，Rhiza 的图谱来自被长对话淹没的讨论。
         </p>
         <blockquote class="quote">
@@ -235,9 +239,9 @@
           <h3 class="card-panel__title">Useful. Simple. Open.</h3>
           <p class="card-panel__text">有用、简洁、开放。三条标准，写在组织主页上，也写在每个仓库的取舍里。</p>
           <ul class="facts">
-            <li><span>开源产品</span><b>5</b></li>
+            <li><span>产品</span><b data-product-count>10</b></li>
             <li><span>公开仓库</span><b>7</b></li>
-            <li><span>运行形态</span><b>4</b></li>
+            <li><span>运行形态</span><b data-platform-count>6</b></li>
             <li><span>收费项目</span><b>0</b></li>
           </ul>
           <a class="btn btn--primary btn--block" href="https://github.com/openkaiwu" target="_blank" rel="noopener">

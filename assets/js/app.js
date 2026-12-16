@@ -12,6 +12,10 @@
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const state = { platform: "all", q: "" };
+  $$("[data-product-count]").forEach((el) => el.textContent = PRODUCTS.length);
+  $$("[data-platform-count]").forEach((el) => {
+    el.textContent = PLATFORM_FILTERS.filter((f) => f.key !== "all").length;
+  });
 
   /* ---------------- 主题 ---------------- */
   const themeBtn = $("#themeBtn");
@@ -149,7 +153,39 @@
   const grid = $("#grid");
   const empty = $("#empty");
 
+  const cities = [
+    ["洛杉矶", "America/Los_Angeles"],
+    ["北京", "Asia/Shanghai"]
+  ].map(([name, timeZone]) => ({
+    name,
+    time: new Intl.DateTimeFormat("zh-CN", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+    date: new Intl.DateTimeFormat("zh-CN", { timeZone, month: "long", day: "numeric", weekday: "short" })
+  }));
+
+  function refreshClocks() {
+    const now = new Date();
+    $$(".city-clock", grid).forEach((el, i) => {
+      const time = cities[i].time.format(now);
+      const hour = Number(time.slice(0, 2));
+      el.dataset.night = String(hour < 6 || hour >= 18);
+      $("time", el).textContent = time;
+      $("small", el).textContent = cities[i].date.format(now);
+    });
+  }
+  function tick() {
+    refreshClocks();
+    setTimeout(tick, 60000 - Date.now() % 60000);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshClocks();
+  });
+
   const coverHTML = (p) => {
+    if (p.coverFit === "clocks") {
+      return `<div class="card__cover" data-fit="clocks">${cities.map(({name}) =>
+        `<div class="city-clock"><span>${esc(name)}</span><time></time><small></small></div>`
+      ).join("")}</div>`;
+    }
     if (p.coverFit === "terminal") {
       const lines = (p.coverTerminal || [])
         .map(([prompt, cmd]) => `<b>${esc(prompt)}</b> ${esc(cmd)}`)
@@ -167,9 +203,9 @@
     </div>`;
   };
 
-  const cardHTML = (p) => {
+  const cardHTML = (p, wide) => {
     const tags = p.stack.slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join("");
-    return `<article class="card${p.featured ? " card--wide" : ""}" data-id="${esc(p.id)}">
+    return `<article class="card${wide ? " card--wide" : ""}" data-id="${esc(p.id)}">
       ${coverHTML(p)}
       <div class="card__body">
         <div class="card__meta">
@@ -203,7 +239,14 @@
 
   function render() {
     const list = PRODUCTS.filter(match);
-    grid.innerHTML = list.map(cardHTML).join("");
+    // 筛选后让最后两张卡片平分一行，避免单独的宽卡在行尾留下空位。
+    const count = list.length;
+    grid.innerHTML = list.map((p, i) => {
+      const wide = count === PRODUCTS.length ? p.featured :
+        (count % 3 === 2 && i >= count - 2) || (count % 3 === 1 && count > 1 && i >= count - 4);
+      return cardHTML(p, wide);
+    }).join("");
+    refreshClocks();
     empty.hidden = list.length > 0;
     grid.hidden = list.length === 0;
   }
@@ -344,17 +387,17 @@
     $("#detailLimits").textContent = p.limits;
 
     const actions = [];
-    if (p.links.repo)
+    if (p.links?.repo)
       actions.push(
         `<a class="btn btn--primary" href="${esc(p.links.repo)}" target="_blank" rel="noopener">${ICON.github}源码仓库</a>`
       );
-    if (p.links.download)
+    if (p.links?.download)
       actions.push(
         `<a class="btn btn--ghost" href="${esc(p.links.download)}" target="_blank" rel="noopener">${ICON.download}下载 ${esc(
           p.version
         )}</a>`
       );
-    if (p.links.docs)
+    if (p.links?.docs)
       actions.push(
         `<a class="btn btn--ghost" href="${esc(p.links.docs)}" target="_blank" rel="noopener">${ICON.doc}使用文档</a>`
       );
@@ -394,6 +437,7 @@
 
   /* ---------------- 启动 ---------------- */
   render();
+  tick();
 
   // 支持直接分享某个产品：#p-netscope
   const deep = (location.hash || "").match(/^#p-([\w-]+)$/);

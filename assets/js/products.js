@@ -1,22 +1,22 @@
 /* ============================================================
    开物 · 产品数据
    ------------------------------------------------------------
-   这里只放「GitHub 上真实存在」的项目。
+   产品资料来自发布页与项目文档。介绍页可以不提供外部链接。
    字段说明：
    - id         锚点标识（唯一）
    - name       产品名
    - cn         中文名 / 副名
    - tagline    一句话卖点
    - category   用途分类（卡片上展示，不参与筛选）
-   - platforms  运行形态：Windows / Web / Android / CLI
+   - platforms  运行形态，见 PLATFORM_FILTERS
    - status     上架状态：{ label, tone } tone = stable | beta | preview
    - summary    两句话介绍（详情页）
    - highlights 核心能力，逐条来自 README
    - stack      技术栈
    - limits     当前边界（如实说明）
-   - cover      封面图；coverFit = desktop | phone | terminal
+   - cover      封面图，coverFit = desktop | phone | terminal | clocks
    - shots      详情页截图（{ src, caption }）
-   - links      repo / download / docs
+   - links      可选，未公开的地址不填入数据
    ============================================================ */
 
 const PRODUCTS = [
@@ -58,24 +58,22 @@ const PRODUCTS = [
     id: "netscope",
     name: "NetScope",
     cn: "网络与性能透视",
-    tagline: "谁占了端口，谁拖慢了电脑",
+    tagline: "查找占用端口的进程，定位电脑卡顿的时段",
     category: "系统与网络",
-    platforms: ["Windows"],
-    status: { label: "预发布", tone: "beta" },
-    version: "v1.1.0",
+    platforms: ["Windows", "macOS", "Linux", "CLI"],
+    status: { label: "可用", tone: "stable" },
+    version: "桌面 1.8.0 / CLI 1.9.0",
     summary:
-      "面向 Windows 10/11 的端口管理与可视化网络诊断工具。端口、诊断、性能三条工作线，每个结论都附带证据与可信度。",
+      "程序提示端口被占用时，输入端口号就能查到对应进程。桌面版把端口、进程和网络状态放在一起，命令行版也能在没有桌面环境的服务器上运行。",
     highlights: [
-      "端口工作台：实时读取 TCP/UDP 的 IPv4 与 IPv6 绑定，定位 PID 与进程，内置 100+ 条中文用途说明",
-      "端口百科：IANA 注册表加离线快照，未占用的端口也能查到用途与暴露风险",
-      "网络诊断：本机 → 网卡 → IP/DHCP → 网关 → DNS → 互联网，逐节点给状态、证据与建议",
-      "真实测速：自适应上下行、负载延迟与 Bufferbloat 分级，单次流量上限约 62MB，结果不落盘",
-      "性能归因：常驻采样与事件前后 30 秒上下文，五步归因链可回放，周/月报告可导出 Markdown",
-      "受控干预：结束进程给出五级建议与本地审计，全部由你点击确认，永不自动执行"
+      "按端口号查找进程，按内存占用查看进程列表。",
+      "在桌面版检查网络连接，逐项查看网卡、网关和 DNS 的状态。",
+      "在 Windows 上标记卡顿时刻，回看前后的资源占用和进程变化。",
+      "在 Linux 或 macOS 终端中搜索、暂停刷新，或将结果输出为 JSON。"
     ],
     stack: ["C#", "WPF", ".NET", "SQLite", "PDH"],
     limits:
-      "1.1.0 为未签名的预发布版本，安装时可能触发 SmartScreen 提示；不含路由追踪、MTU 与逐进程带宽排行。无账号、无遥测、无抓包驱动。",
+      "桌面版适用于 Windows 和 macOS，Mac 桌面版仍在预览中。命令行版支持使用 glibc 的 Linux 发行版和 macOS 14 及以上版本。GPU 监测与历史记录仅在 Windows 版提供。",
     cover: "assets/img/netscope-port.jpg",
     coverFit: "desktop",
     shots: [
@@ -84,44 +82,34 @@ const PRODUCTS = [
       { src: "assets/img/netscope-diag.jpg", caption: "网络诊断：七段链路逐节点状态与证据" },
       { src: "assets/img/netscope-insights.jpg", caption: "Insights：把 7–30 天的长期行为摊开看" }
     ],
-    links: {
-      repo: "https://github.com/openkaiwu/NetScope",
-      download: "https://github.com/openkaiwu/NetScope/releases/tag/v1.1.0",
-      docs: "https://github.com/openkaiwu/NetScope/tree/main/docs"
-    },
     featured: true
   },
   {
     id: "aihub",
     name: "AI Hub",
-    cn: "额度与便笺",
-    tagline: "电脑与手机共享的 AI 工作空间",
+    cn: "AI 额度管理",
+    tagline: "看清还剩多少额度，找出用量增长最快的时段",
     category: "效率与自托管",
-    platforms: ["Web", "Android", "Windows"],
-    status: { label: "早期", tone: "preview" },
-    version: "M0 Foundation",
+    platforms: ["Windows", "macOS", "Linux", "Android", "Web"],
+    status: { label: "可用", tone: "stable" },
+    version: "v1.2.10",
     summary:
-      "自部署的 AI 额度看板与跨端便笺。手机记下的一行字，回到电脑接着写；配额用到哪、还能撑多久，一眼看清。",
+      "把 Codex、Cursor 等工具的额度和提醒集中到一个看板。想知道这周为什么用得更快，可以把两段时间的记录放在一起，逐小时查看变化。",
     highlights: [
-      "跨端便笺：离线保存、持久队列、版本冲突处理与幂等重试",
-      "额度看板：手工登记与在线看板、提醒规则、通知与历史记录",
-      "Codex 接入：本机真实额度采集，专用且可撤销的连接，Web/PWA 与 Flutter 同步展示",
-      "设备与账户：独立设备授权与撤销，access/refresh 轮换及审计",
-      "自部署：单二进制内嵌 Web，PostgreSQL，可选 Docker + Caddy，外网强制 HTTPS"
+      "通过桌面采集器读取 Codex 与 Cursor 的额度记录，查看剩余量和重置时间。",
+      "对比两期消耗，定位高峰和增幅最大的时段。最近七天可展开到小时。",
+      "设置提醒规则，在 Android 手机上查看通知和离线记录。",
+      "电脑和手机之间同步便笺，断网时也可以继续记录。"
     ],
     stack: ["Go", "React", "PostgreSQL", "Flutter", "Docker"],
     limits:
-      "M0 Foundation 阶段：增量同步目前只覆盖便笺；其他 Provider 的自动采集、手机后台通知与多人协作仍在后续阶段。",
+      "Windows、Android 和 Web 当前为 1.2.10，macOS 与 Linux 为 1.2.0。手机后台检查受系统调度影响，提醒可能延迟。",
     cover: "assets/img/aihub-desktop.jpg",
     coverFit: "desktop",
     shots: [
       { src: "assets/img/aihub-desktop.jpg", caption: "跨端便笺：离线可写，联网后补传" },
       { src: "assets/img/aihub-advisor.jpg", caption: "额度节奏助手：多用/慢用建议与重置提醒" }
     ],
-    links: {
-      repo: "https://github.com/openkaiwu/AI-dashboard",
-      docs: "https://github.com/openkaiwu/AI-dashboard/blob/main/docs/USAGE_ZH.md"
-    },
     featured: false
   },
   {
@@ -193,12 +181,148 @@ const PRODUCTS = [
       docs: "https://github.com/openkaiwu/OOTD/blob/main/BUILD_AND_RUN.md"
     },
     featured: false
+  },
+  {
+    id: "monitorbar",
+    name: "MonitorBar",
+    cn: "显示器管理",
+    tagline: "从菜单栏或托盘调节亮度与色温，切换画面模式",
+    category: "桌面工具",
+    platforms: ["macOS", "Windows"],
+    status: { label: "可用", tone: "stable" },
+    version: "v2.0.4",
+    summary:
+      "白天办公、晚上阅读，点开 Mac 菜单栏或 Windows 托盘就能切换显示设置。接上多台显示器时，可以选中其中一台单独调节。",
+    highlights: [
+      "调节亮度、色温和画面模式。支持 DDC/CI 的显示器还可以调节硬件背光。",
+      "在支持的设备上切换输入源、调节音量，或在 Windows 上查看和切换 HDR。",
+      "查看每天的亮屏与活跃时长，把最近 60 天的记录导出为 CSV。",
+      "用专注和休息计时器安排离开屏幕的时间。"
+    ],
+    stack: ["Go", "MyGo", "DDC/CI"],
+    limits:
+      "适用于 macOS 13 及以上版本和 Windows 10/11 x64。输入源和音量控制取决于显示器支持的接口，HDR 开关还需要系统与当前显示输出支持。",
+    cover: "assets/img/monitorbar-picture.png",
+    coverFit: "desktop",
+    shots: [
+      { src: "assets/img/monitorbar-picture.png", caption: "画面调节面板中的亮度、色温和 HDR 开关" },
+      { src: "assets/img/monitorbar-overview.png", caption: "显示器概览与输入源选择" }
+    ]
+  },
+  {
+    id: "local-memory-hub",
+    name: "Local Memory Hub",
+    cn: "长期记忆",
+    tagline: "保存项目原文和摘要，下次对话从上次的进度继续",
+    category: "知识管理",
+    platforms: ["Windows"],
+    status: { label: "可用", tone: "stable" },
+    version: "v1.3.0",
+    summary:
+      "给每个项目留一份简短的进度摘要，同时保留完整记录。重新开始工作时，先看上次的结论和下一步，需要细节时再读原文。",
+    highlights: [
+      "在首页查看本地记忆条数，通过分类、星标和全文搜索找到旧记录。",
+      "并排编辑核心版与完整版，从原文选出目标、结论和下一步。",
+      "导入、导出或备份记忆库，在本机管理历史记录。",
+      "可选配只读 MCP 阅读器，让 Codex 先检索核心版，再按需分段读取全文。"
+    ],
+    stack: ["TypeScript", ".NET", "WebView2", "MCP"],
+    limits:
+      "桌面版需要 Windows x64 和 WebView2。接入 Codex 后，阅读器返回的内容可能进入模型上下文，请按需选择记忆库。",
+    cover: "assets/img/memory-editor.png",
+    coverFit: "desktop",
+    shots: [
+      { src: "assets/img/memory-editor.png", caption: "记忆库中的示例项目记录" },
+      { src: "assets/img/memory-extract.png", caption: "预览准备提取到核心版的内容" },
+      { src: "assets/img/memory-home.png", caption: "首页显示本地记忆总数" }
+    ]
+  },
+  {
+    id: "timezone",
+    name: "时区切换",
+    cn: "Time Zone",
+    tagline: "在北京时间和洛杉矶时间之间一键切换手机时区",
+    category: "日常工具",
+    platforms: ["Android"],
+    status: { label: "待实机验证", tone: "preview" },
+    version: "v1.0.2",
+    summary:
+      "点一下洛杉矶或中国大陆，助手就会打开手机设置，切换系统时区并核对结果。下次往返两地时，无需再翻找设置菜单。",
+    highlights: [
+      "按洛杉矶当地的夏令时规则自动调整时差。",
+      "切换时关闭自动时区，保留系统自动校时。",
+      "无需 Root 或联网。操作过程中可返回应用或锁屏中止。"
+    ],
+    stack: ["Java", "Android", "无障碍服务"],
+    limits:
+      "需要 Android 11 及以上版本。首次使用请开启无障碍助手，操作时保持解锁。厂商设置界面可能不同，自动切换仍需在目标手机上验证。",
+    coverFit: "clocks",
+    shots: []
+  },
+  {
+    id: "camera-atlas",
+    name: "相机和镜头大全",
+    cn: "Camera Atlas",
+    tagline: "并排看参数，按实物比例比较机身大小",
+    category: "摄影器材",
+    platforms: ["Windows", "Android", "Web"],
+    status: { label: "可用", tone: "stable" },
+    version: "v1.16.0",
+    summary:
+      "想知道哪台相机更适合随身带，可以把候选机型按相同比例排在一起，看正面宽度，也看机身厚度。资料库收录 723 款相机和 1,035 款镜头。",
+    highlights: [
+      "按品牌、画幅、卡口和重量筛选器材，查看参数与产品图。",
+      "有 806 款器材支持实物比例对比，可按拍摄角度筛选。",
+      "在电脑上导出 PNG 或 SVG 尺寸图，在手机上固定左侧机型、切换右侧候选。",
+      "用 Windows 或 Android 客户端离线查阅资料，联网后可同步更新。"
+    ],
+    stack: ["JavaScript", "C#", "Java", "WebView2"],
+    limits:
+      "各型号可用的对比角度取决于已收录的图片。打印实物比例图册时请选择 100% 缩放，并先用直尺核对页底刻度。",
+    cover: "assets/img/camera-atlas.png",
+    coverFit: "desktop",
+    shots: [
+      { src: "assets/img/camera-atlas.png", caption: "同一比例下的多机型、多角度对比" },
+      { src: "assets/img/camera-pocket.png", caption: "并排比较便携相机的正面尺寸" },
+      { src: "assets/img/camera-mobile.png", caption: "手机上的实机尺寸对比" }
+    ],
+    featured: true
+  },
+  {
+    id: "photovault",
+    name: "PhotoVault",
+    cn: "光影档案库",
+    tagline: "把多块硬盘的照片放到同一条时间线，原片留在原处",
+    category: "照片管理",
+    platforms: ["Windows"],
+    status: { label: "可用", tone: "stable" },
+    version: "v2.1.0",
+    summary:
+      "照片散落在电脑和旧硬盘里，也能按拍摄日期一起浏览。添加照片目录后，可用中文描述画面来找图，再核对同一张照片保存在哪些位置。",
+    highlights: [
+      "扫描多个目录，按年月浏览和归档照片，可为备份盘设置保护。",
+      "在本机建立索引并用中文搜图，按需开启人物识别和文字识别。",
+      "按文件内容查重，逐项确认要保留的照片副本。",
+      "对照相似照片，查看构图和细节差异。"
+    ],
+    stack: ["C#", "SQLite", "ONNX Runtime", "WebView2"],
+    limits:
+      "需要 Windows 10/11 x64 和 WebView2。完全重复的文件须经手动确认才会尝试移入回收站。资料库备份不含照片，请单独备份原片。",
+    cover: "assets/img/photovault-dark.png",
+    coverFit: "desktop",
+    shots: [
+      { src: "assets/img/photovault-dark.png", caption: "深色模式下按日期浏览示例图库" },
+      { src: "assets/img/photovault-timeline.png", caption: "浅色模式下查看时间线与重复副本数" }
+    ],
+    featured: true
   }
 ];
 
 const PLATFORM_FILTERS = [
   { key: "all", label: "全部" },
   { key: "Windows", label: "Windows" },
+  { key: "macOS", label: "macOS" },
+  { key: "Linux", label: "Linux" },
   { key: "Web", label: "Web" },
   { key: "Android", label: "Android" },
   { key: "CLI", label: "CLI" }
