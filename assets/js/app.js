@@ -11,11 +11,8 @@
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const state = { platform: "all", q: "" };
+  const state = { platform: "all", group: "all", q: "" };
   $$("[data-product-count]").forEach((el) => el.textContent = PRODUCTS.length);
-  $$("[data-platform-count]").forEach((el) => {
-    el.textContent = PLATFORM_FILTERS.filter((f) => f.key !== "all").length;
-  });
 
   /* ---------------- 主题 ---------------- */
   const themeBtn = $("#themeBtn");
@@ -38,93 +35,98 @@
   const head = $("#siteHead");
   const progress = $("#scrollProgress");
   const toTop = $("#toTop");
+  const spyLinks = $$(".head-nav a[data-spy]");
+  const sections = spyLinks.map((link) => document.getElementById(link.dataset.spy));
+  let activeSection = null;
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       const y = window.scrollY;
-      head.dataset.scrolled = String(y > 8);
       const max = document.documentElement.scrollHeight - window.innerHeight;
+      // 根据粘性导航下方的实际位置高亮，短屏和宽屏使用相同的判定。
+      const line = head.offsetHeight + Math.min(115, innerHeight * .16);
+      const current = y >= max - 2 ? sections.at(-1) :
+        sections.filter((section) => section.getBoundingClientRect().top <= line).at(-1);
+      if (current !== activeSection) {
+        activeSection = current;
+        spyLinks.forEach((link, i) => {
+          if (sections[i] === current) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+      }
+      head.dataset.scrolled = String(y > 8);
       if (progress && max > 0) progress.style.transform = `scaleX(${Math.min(1, y / max)})`;
       toTop.hidden = y < $("#products").offsetTop + 360;
       ticking = false;
     });
   };
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  if ("ResizeObserver" in window) new ResizeObserver(onScroll).observe(document.body);
   onScroll();
 
   toTop.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    setHash("top");
   });
-
-  /* ---------------- 导航当前位置高亮 ---------------- */
-  const spyLinks = $$(".head-nav a[data-spy]");
-  const spyTargets = spyLinks
-    .map((a) => document.getElementById(a.dataset.spy))
-    .filter(Boolean);
-  const setCurrent = (id) =>
-    spyLinks.forEach((a) => a.setAttribute("aria-current", String(a.dataset.spy === id)));
-  if ("IntersectionObserver" in window && spyTargets.length) {
-    const spy = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) setCurrent(en.target.id);
-        });
-      },
-      { rootMargin: "-38% 0px -55% 0px", threshold: 0 }
-    );
-    spyTargets.forEach((el) => spy.observe(el));
-  }
 
   /* ---------------- 移动端菜单 ---------------- */
   const menuBtn = $("#menuBtn");
-  menuBtn.addEventListener("click", () => {
-    const open = head.dataset.navOpen === "true";
-    head.dataset.navOpen = String(!open);
-    menuBtn.setAttribute("aria-expanded", String(!open));
-    menuBtn.setAttribute("aria-label", open ? "打开菜单" : "关闭菜单");
-  });
-  // 点击导航链接后自动收起
-  $$(".head-nav a", document).forEach((a) =>
-    a.addEventListener("click", () => {
-      if (head.dataset.navOpen === "true") {
-        head.dataset.navOpen = "false";
-        menuBtn.setAttribute("aria-expanded", "false");
-        menuBtn.setAttribute("aria-label", "打开菜单");
-      }
-    })
-  );
+  function setMenu(open) {
+    head.dataset.navOpen = String(open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+  }
+  menuBtn.addEventListener("click", () => setMenu(head.dataset.navOpen !== "true"));
   document.addEventListener("click", (e) => {
-    if (head.dataset.navOpen !== "true") return;
-    if (!head.contains(e.target)) {
-      head.dataset.navOpen = "false";
-      menuBtn.setAttribute("aria-expanded", "false");
-      menuBtn.setAttribute("aria-label", "打开菜单");
+    if (head.dataset.navOpen === "true" && !menuBtn.contains(e.target)) setMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && head.dataset.navOpen === "true") {
+      setMenu(false);
+      menuBtn.focus();
     }
   });
+  head.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !head.contains(e.relatedTarget)) setMenu(false);
+  });
+
 
   /* ---------------- 筛选标签 ---------------- */
   const chipsEl = $("#chips");
-  const countOf = (key) =>
-    key === "all" ? PRODUCTS.length : PRODUCTS.filter((p) => p.platforms.includes(key)).length;
-
-  chipsEl.innerHTML = PLATFORM_FILTERS.map(
-    (f) => `<button class="chip" type="button" role="button" data-key="${esc(f.key)}" aria-pressed="${
-      f.key === "all" ? "true" : "false"
-    }">${esc(f.label)}<span class="chip__count">${countOf(f.key)}</span></button>`
-  ).join("");
-
   const select = $("#platform");
-  select.innerHTML = PLATFORM_FILTERS.map(({key, label}) =>
-    `<option value="${esc(key)}">${key === "all" ? "全部平台" : esc(label)} · ${countOf(key)}</option>`
+  const purpose = $("#purpose");
+  for (const group of new Set(PRODUCTS.map((p) => p.group).filter(Boolean))) {
+    purpose.add(new Option(group, group));
+  }
+  purpose.addEventListener("change", () => {
+    state.group = purpose.value;
+    showResults();
+  });
+  chipsEl.innerHTML = PLATFORM_FILTERS.map(({key, label}) =>
+    `<button class="chip" type="button" data-key="${esc(key)}" aria-pressed="${key === "all"}">${esc(label)}<span class="chip__count"></span></button>`
   ).join("");
+  const chips = $$(".chip", chipsEl);
+  PLATFORM_FILTERS.forEach(({key, label}) => select.add(new Option(label, key)));
+
+  function updateCounts(candidates) {
+    PLATFORM_FILTERS.forEach(({key, label}, i) => {
+      const n = key === "all" ? candidates.length : candidates.filter((p) => p.platforms.includes(key)).length;
+      $(".chip__count", chips[i]).textContent = n;
+      select.options[i].text = `${key === "all" ? "全部平台" : label} · ${n}`;
+    });
+    purpose.classList.toggle("is-active", state.group !== "all");
+    select.classList.toggle("is-active", state.platform !== "all");
+  }
+
 
   function filterBy(platform) {
     state.platform = platform;
     select.value = platform;
-    $$(".chip", chipsEl).forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.key === platform)));
-    render();
+    chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.key === platform)));
+    showResults();
   }
   chipsEl.addEventListener("click", (e) => {
     const btn = e.target.closest(".chip");
@@ -139,7 +141,7 @@
   const onSearch = () => {
     state.q = searchInput.value.trim().toLowerCase();
     searchClear.hidden = state.q.length === 0;
-    render();
+    showResults();
   };
   searchInput.addEventListener("input", onSearch);
   searchClear.addEventListener("click", () => {
@@ -185,6 +187,7 @@
   showView(initialView);
   switcher.hidden = false;
   $(".toolbar").hidden = false;
+  $(".search").hidden = false;
 
   const cities = [
     ["洛杉矶", "America/Los_Angeles"],
@@ -231,7 +234,10 @@
       </div>`;
     }
     const fit = p.coverFit === "phone" ? "phone" : "desktop";
+    const companion = fit === "phone" && p.shots[1] ?
+      `<img class="phone-alt" src="${esc(p.shots[1].src)}" alt="" loading="lazy" decoding="async" />` : "";
     return `<div class="card__cover" data-fit="${fit}">
+      ${companion}
       <img src="${esc(p.cover)}" alt="${esc(p.name)} 界面截图" loading="lazy" decoding="async" />
     </div>`;
   };
@@ -258,17 +264,29 @@
   };
 
   const match = (p) => {
-    if (state.platform !== "all" && !p.platforms.includes(state.platform)) return false;
+    if (state.group !== "all" && state.group !== p.group) return false;
     if (!state.q) return true;
-    const hay = [p.name, p.cn, p.tagline, p.category, p.summary, p.status.label, p.version]
+    const hay = [p.name, p.cn, p.tagline, p.category, p.group, p.summary, p.status.label, p.version]
       .concat(p.stack, p.platforms, p.highlights)
       .join(" ")
       .toLowerCase();
     return state.q.split(/\s+/).every((w) => hay.includes(w));
   };
 
+  function showResults() {
+    const catalog = $("#products");
+    const top = catalog.getBoundingClientRect().top;
+    render();
+    // 在吸顶栏切换筛选时，短列表会使旧的滚动位置落到目录下方。
+    if (top < head.offsetHeight - 2 || top > innerHeight * .45) {
+      catalog.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
+
   function render() {
-    const list = PRODUCTS.filter(match);
+    const candidates = PRODUCTS.filter(match);
+    updateCounts(candidates);
+    const list = candidates.filter((p) => state.platform === "all" || p.platforms.includes(state.platform));
     const count = list.length;
     $("#resultCount").textContent = count;
     // 不足三列时，末尾两张或四张改为两列布局。
@@ -277,20 +295,18 @@
     refreshClocks();
     empty.hidden = list.length > 0;
     grid.hidden = list.length === 0;
+    onScroll();
   }
 
   grid.addEventListener("click", (e) => {
-    const trigger = e.target.closest("[data-open]");
-    if (trigger) {
-      openDetail(trigger.dataset.open);
-      return;
-    }
     const card = e.target.closest(".card");
-    if (card) openDetail(card.dataset.id);
+    if (card) openDetail(card.dataset.id, $$(".card", grid).map((el) => el.dataset.id));
   });
+
 
   $("#resetBtn").addEventListener("click", () => {
     state.q = "";
+    state.group = purpose.value = "all";
     searchInput.value = "";
     searchClear.hidden = true;
     filterBy("all");
@@ -299,12 +315,12 @@
 
   /* ---------------- 页脚产品链接 ---------------- */
   $("#footProducts").innerHTML = PRODUCTS.map(
-    (p) => `<li><a href="#products" data-open="${esc(p.id)}">${esc(p.name)}</a></li>`
+    (p) => `<li><a href="#p-${esc(p.id)}" data-open="${esc(p.id)}">${esc(p.name)}</a></li>`
   ).join("");
 
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a[data-open]");
-    if (!link) return;
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     openDetail(link.dataset.open);
   });
@@ -317,7 +333,11 @@
   const galPrev = $("#galPrev");
   const galNext = $("#galNext");
   let lastFocus = null;
-  let returnHash = "";
+  const allIds = PRODUCTS.map((p) => p.id);
+  let detailIds = allIds;
+  let pushedDetail = false;
+  const previous = $("#prevProduct");
+  const next = $("#nextProduct");
   const viewer = $("#viewer");
   const fullShot = $("#fullShot");
   $("#zoomShot").addEventListener("click", () => {
@@ -353,7 +373,9 @@
     $$(".detail__thumb", $("#detailThumbs")).forEach((b, i) =>
       b.setAttribute("aria-pressed", String(i === index))
     );
+    $("#shotPosition").textContent = `${index + 1} / ${p.shots.length}`;
     const multi = p.shots.length > 1;
+    $("#fullPrev").hidden = $("#fullNext").hidden = !multi;
     galPrev.hidden = !multi;
     galNext.hidden = !multi;
   }
@@ -367,6 +389,8 @@
   };
   galPrev.addEventListener("click", () => stepShot(-1));
   galNext.addEventListener("click", () => stepShot(1));
+  $("#fullPrev").addEventListener("click", () => stepShot(-1));
+  $("#fullNext").addEventListener("click", () => stepShot(1));
 
   document.addEventListener("keydown", (e) => {
     if (!detail.open) return;
@@ -377,17 +401,48 @@
     stepShot(e.key === "ArrowRight" ? 1 : -1);
   });
 
-  function openDetail(id) {
-    const p = PRODUCTS.find((x) => x.id === id);
-    if (!p) return;
+  // 详情只占一个历史记录。切换产品时保留当前筛选顺序和原来的滚动位置。
+  function openDetail(id, ids = allIds, fromUrl = false) {
+    if (!ids.includes(id)) return;
+    detailIds = ids;
     lastFocus = document.activeElement;
-    returnHash = location.hash.startsWith("#p-") ? "products" : location.hash.slice(1);
+    pushedDetail = false;
+    if (!fromUrl) {
+      try {
+        history.pushState({ products: ids }, "", "#p-" + id);
+        pushedDetail = true;
+      } catch { setHash("p-" + id); }
+    }
+    showProduct(id);
+    detail.showModal();
+    document.documentElement.classList.add("no-scroll");
+    detail.focus({ preventScroll: true });
+  }
+
+  function adjacent(dir) {
+    const i = detailIds.indexOf(detail.dataset.id);
+    return detailIds[(i + dir + detailIds.length) % detailIds.length];
+  }
+  function stepProduct(dir) {
+    const id = adjacent(dir);
+    showProduct(id);
+    setHash("p-" + id);
+  }
+  previous.addEventListener("click", () => stepProduct(-1));
+  next.addEventListener("click", () => stepProduct(1));
+
+  function showProduct(id) {
+    const p = PRODUCTS.find((x) => x.id === id);
+    detail.dataset.id = id;
+    $("#detailSwitch").hidden = detailIds.length < 2;
+    $("#detailPosition").textContent = `${detailIds.indexOf(id) + 1} / ${detailIds.length}`;
+    previous.title = PRODUCTS.find((x) => x.id === adjacent(-1)).name;
+    next.title = PRODUCTS.find((x) => x.id === adjacent(1)).name;
     dScroll.classList.toggle("has-gallery", p.shots.length > 0);
     curShot = null;
-    detail.dataset.id = id;
     $("#detailIcon").setAttribute("href", "#ic-" + id);
     $("#detailCat").textContent = `${p.category} · ${p.platforms.join(" / ")}`;
-    $("#detailTitle").textContent = `${p.name} · ${p.cn}`;
+    $("#detailTitle").innerHTML = `<span>${esc(p.name)}</span> <small>${esc(p.cn)}</small>`;
     $("#detailTagline").textContent = p.tagline;
     $("#detailBadges").innerHTML =
       `<span class="status" data-tone="${esc(p.status.tone)}">${esc(p.status.label)}</span>` +
@@ -396,6 +451,7 @@
     // 截图区
     const gallery = $("#detailGallery");
     if (p.shots.length) {
+      dFrame.classList.remove("is-tall");
       gallery.hidden = false;
       const thumbs = $("#detailThumbs");
       thumbs.innerHTML = p.shots
@@ -450,15 +506,11 @@
     $("#detailActions").innerHTML = actions.join("");
 
     dScroll.scrollTop = 0;
-    detail.showModal();
-    document.documentElement.classList.add("no-scroll");
-    setHash(`p-${p.id}`);
-    detail.focus({ preventScroll: true });
   }
 
   function setHash(hash) {
     try {
-      history.replaceState(null, "", hash ? `#${hash}` : location.pathname + location.search);
+      history.replaceState(history.state, "", hash ? `#${hash}` : location.pathname + location.search);
     } catch (e) {}
   }
 
@@ -478,12 +530,30 @@
   detail.addEventListener("close", () => {
     document.documentElement.classList.remove("no-scroll");
     if (location.hash.startsWith("#p-")) {
-      setHash(returnHash);
-      if (returnHash === "products" && lastFocus === document.body) {
+      if (pushedDetail) history.back();
+      else {
+        setHash("products");
         $("#products").scrollIntoView({ behavior: "instant" });
       }
     }
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    pushedDetail = false;
+  });
+
+  window.addEventListener("popstate", (e) => {
+    const id = location.hash.slice(3);
+    if (viewer.open) viewer.close();
+    if (!location.hash.startsWith("#p-") || !allIds.includes(id)) {
+      closeDetail();
+      return;
+    }
+    if (detail.open) showProduct(id);
+    else {
+      const ids = e.state?.products;
+      const valid = Array.isArray(ids) && ids.includes(id) && ids.every((item) => allIds.includes(item));
+      openDetail(id, valid ? ids : allIds, true);
+      pushedDetail = valid;
+    }
   });
 
   /* ---------------- 启动 ---------------- */
@@ -492,5 +562,5 @@
 
   // 支持直接分享某个产品：#p-netscope
   const deep = (location.hash || "").match(/^#p-([\w-]+)$/);
-  if (deep) openDetail(deep[1]);
+  if (deep) openDetail(deep[1], allIds, true);
 })();

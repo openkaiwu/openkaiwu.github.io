@@ -24,9 +24,10 @@
 ├── index.html              # 页面骨架（导航 / Hero / 产品 / 原则 / 关于 / 页脚 / 详情弹层）
 ├── assets/
 │   ├── css/style.css       # 全部样式；设计变量集中在 :root 与 [data-theme="dark"]
-│   ├── js/products.js      # 产品数据和平台筛选项
+│   ├── fonts/              # 本地标题字体和许可文本
+│   ├── js/products.js      # 产品数据、用途和平台筛选项
 │   ├── js/app.js           # 渲染、筛选、搜索、详情弹层、主题切换
-│   └── img/                # 产品截图与分享图
+│   └── img/                # 产品截图、插画与分享图
 ├── favicon.svg
 └── README.md
 ```
@@ -41,7 +42,8 @@
   name: "NetScope",
   cn: "网络与性能透视",
   tagline: "谁占了端口，谁拖慢了电脑",   // 卡片上一句话
-  category: "系统与网络",          // 卡片右上角分类
+  category: "系统与网络",          // 详情里的分类
+  group: "系统与网络",             // 目录用途筛选，同一组使用相同名称
   platforms: ["Windows", "macOS", "Linux", "CLI"],
   status: { label: "可用", tone: "stable" },  // tone: stable | beta | preview
   version: "桌面 1.8.0 / CLI 1.9.0",
@@ -63,6 +65,8 @@
 ## 页面交互
 
 - **产品目录** 支持画廊和列表两种视图，浏览器在本地记住选择。屏幕宽度不超过 700px 时，平台筛选改用下拉菜单。
+- **筛选** 用途来自产品的 `group` 字段。选择用途或输入关键词后，平台数量随结果更新。详情页可在当前结果内切换产品。
+- **插画与字体** 首页和关于区使用两幅由 ImageGen 生成的木刻风插画。标题使用本地托管的 [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC) 700 中文字形子集，附有 [SIL Open Font License 1.1](assets/fonts/OFL.txt)。标题增加新字时需同步更新字体子集，未覆盖的字形使用系统宋体。
 - **搜索**：匹配名称、副名、简介、技术栈与能力条目；按 `/` 快速聚焦
 - **产品详情** 支持切换、放大截图，按左右方向键翻看，按 Esc 逐层关闭。详情保留功能、技术栈、使用须知和可选的外部链接。
 - **图标** 使用 Lucide 图标库。图标内嵌在 `index.html` 中，产品图标的 ID 为 `ic-产品标识`。许可见 [Lucide 许可](assets/lucide-LICENSE.txt)。

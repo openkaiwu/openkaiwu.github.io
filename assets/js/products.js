@@ -8,6 +8,7 @@
    - cn         中文名 / 副名
    - tagline    一句话卖点
    - category   用途分类（卡片上展示，不参与筛选）
+   - group      目录按用途筛选，多个产品可以同组
    - platforms  运行形态，见 PLATFORM_FILTERS
    - status     上架状态：{ label, tone } tone = stable | beta | preview
    - summary    两句话介绍（详情页）
@@ -22,6 +23,7 @@
 const PRODUCTS = [
   {
     id: "rhiza",
+    group: "AI 与效率",
     name: "Rhiza",
     cn: "根系",
     tagline: "让 AI 理解你正在推进的整件事",
@@ -55,6 +57,7 @@ const PRODUCTS = [
   },
   {
     id: "netscope",
+    group: "系统与网络",
     name: "NetScope",
     cn: "网络与性能透视",
     tagline: "查找占用端口的进程，定位电脑卡顿的时段",
@@ -84,6 +87,7 @@ const PRODUCTS = [
   },
   {
     id: "aihub",
+    group: "AI 与效率",
     name: "AI Hub",
     cn: "AI 额度管理",
     tagline: "看清还剩多少额度，找出用量增长最快的时段",
@@ -111,6 +115,7 @@ const PRODUCTS = [
   },
   {
     id: "douyin",
+    group: "摄影与内容",
     name: "DouyinIngest",
     cn: "抖音内容流水线",
     tagline: "从热门视频到逐字稿，再到一份 Word",
@@ -146,6 +151,7 @@ const PRODUCTS = [
   },
   {
     id: "ootd",
+    group: "日常生活",
     name: "OOTD",
     cn: "明天穿什么",
     tagline: "把衣橱装进手机，明天交给你决定",
@@ -179,6 +185,7 @@ const PRODUCTS = [
   },
   {
     id: "monitorbar",
+    group: "系统与网络",
     name: "MonitorBar",
     cn: "显示器管理",
     tagline: "从菜单栏或托盘调节亮度与色温，切换画面模式",
@@ -206,6 +213,7 @@ const PRODUCTS = [
   },
   {
     id: "local-memory-hub",
+    group: "AI 与效率",
     name: "Local Memory Hub",
     cn: "长期记忆",
     tagline: "保存项目原文和摘要，下次对话从上次的进度继续",
@@ -234,6 +242,7 @@ const PRODUCTS = [
   },
   {
     id: "timezone",
+    group: "日常生活",
     name: "时区切换",
     cn: "Time Zone",
     tagline: "在北京时间和洛杉矶时间之间一键切换手机时区",
@@ -256,6 +265,7 @@ const PRODUCTS = [
   },
   {
     id: "camera-atlas",
+    group: "摄影与内容",
     name: "相机和镜头大全",
     cn: "Camera Atlas",
     tagline: "并排看参数，按实物比例比较机身大小",
@@ -284,6 +294,7 @@ const PRODUCTS = [
   },
   {
     id: "photovault",
+    group: "摄影与内容",
     name: "PhotoVault",
     cn: "光影档案库",
     tagline: "把多块硬盘的照片放到同一条时间线，原片留在原处",
