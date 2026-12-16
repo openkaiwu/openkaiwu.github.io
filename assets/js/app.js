@@ -47,7 +47,7 @@
       head.dataset.scrolled = String(y > 8);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (progress && max > 0) progress.style.transform = `scaleX(${Math.min(1, y / max)})`;
-      toTop.hidden = y < 640;
+      toTop.hidden = y < $("#products").offsetTop + 360;
       ticking = false;
     });
   };
@@ -115,13 +115,22 @@
     }">${esc(f.label)}<span class="chip__count">${countOf(f.key)}</span></button>`
   ).join("");
 
+  const select = $("#platform");
+  select.innerHTML = PLATFORM_FILTERS.map(({key, label}) =>
+    `<option value="${esc(key)}">${key === "all" ? "全部平台" : esc(label)} · ${countOf(key)}</option>`
+  ).join("");
+
+  function filterBy(platform) {
+    state.platform = platform;
+    select.value = platform;
+    $$(".chip", chipsEl).forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.key === platform)));
+    render();
+  }
   chipsEl.addEventListener("click", (e) => {
     const btn = e.target.closest(".chip");
-    if (!btn) return;
-    state.platform = btn.dataset.key;
-    $$(".chip", chipsEl).forEach((c) => c.setAttribute("aria-pressed", String(c === btn)));
-    render();
+    if (btn) filterBy(btn.dataset.key);
   });
+  select.addEventListener("change", () => filterBy(select.value));
 
   /* ---------------- 搜索 ---------------- */
   const searchInput = $("#searchInput");
@@ -140,9 +149,14 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && e.target === searchInput && state.q) {
+      e.preventDefault();
+      searchClear.click();
+      return;
+    }
     if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target;
-    const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+    const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
     if (typing || $("#detail").open) return;
     e.preventDefault();
     searchInput.focus();
@@ -152,6 +166,25 @@
   /* ---------------- 卡片渲染 ---------------- */
   const grid = $("#grid");
   const empty = $("#empty");
+  const switcher = $(".view-switch");
+
+  function showView(view) {
+    grid.dataset.view = view;
+    $$("button", switcher).forEach((btn) =>
+      btn.setAttribute("aria-pressed", String(btn.dataset.view === view))
+    );
+  }
+  switcher.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    showView(button.dataset.view);
+    try { localStorage.setItem("okw-view", button.dataset.view); } catch {}
+  });
+  let initialView = "grid";
+  try { if (localStorage.getItem("okw-view") === "list") initialView = "list"; } catch {}
+  showView(initialView);
+  switcher.hidden = false;
+  $(".toolbar").hidden = false;
 
   const cities = [
     ["洛杉矶", "America/Los_Angeles"],
@@ -204,25 +237,22 @@
   };
 
   const cardHTML = (p, wide) => {
-    const tags = p.stack.slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join("");
-    return `<article class="card${wide ? " card--wide" : ""}" data-id="${esc(p.id)}">
+    const id = esc(p.id);
+    return `<article class="card${wide ? " card--wide" : ""}" data-id="${id}">
       ${coverHTML(p)}
       <div class="card__body">
-        <div class="card__meta">
-          <span class="status" data-tone="${esc(p.status.tone)}">${esc(p.status.label)}</span>
-          <span class="card__cat">${esc(p.category)}</span>
-        </div>
         <h3 class="card__name">
-          <button class="card__open" type="button" data-open="${esc(p.id)}">${esc(p.name)}<small>${esc(p.cn)}</small></button>
+          <button class="card__open" type="button" data-open="${id}" aria-haspopup="dialog">
+            <span class="card__icon"><svg width="20" height="20" aria-hidden="true"><use href="#ic-${id}"/></svg></span>
+            <span class="card__title">${esc(p.name)}<small>${esc(p.cn)}</small></span>
+          </button>
         </h3>
         <p class="card__desc">${esc(p.tagline)}</p>
-        <ul class="card__tags">${tags}</ul>
-        <div class="card__foot">
-          <span class="card__more">查看详情
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg>
-          </span>
-          <span class="card__ver">${esc(p.version)}</span>
+        <div class="card__meta">
+          <span class="platforms">${p.platforms.map(esc).join(" · ")}</span>
+          ${p.status.tone !== "stable" ? `<span class="card__state">${esc(p.status.label)}</span>` : ""}
         </div>
+        <svg class="card__go" width="19" height="19" aria-hidden="true"><use href="#ic-go"/></svg>
       </div>
     </article>`;
   };
@@ -239,13 +269,11 @@
 
   function render() {
     const list = PRODUCTS.filter(match);
-    // 筛选后让最后两张卡片平分一行，避免单独的宽卡在行尾留下空位。
     const count = list.length;
-    grid.innerHTML = list.map((p, i) => {
-      const wide = count === PRODUCTS.length ? p.featured :
-        (count % 3 === 2 && i >= count - 2) || (count % 3 === 1 && count > 1 && i >= count - 4);
-      return cardHTML(p, wide);
-    }).join("");
+    $("#resultCount").textContent = count;
+    // 不足三列时，末尾两张或四张改为两列布局。
+    const pairs = count % 3 === 2 ? 2 : count % 3 === 1 && count > 1 ? 4 : 0;
+    grid.innerHTML = list.map((p, i) => cardHTML(p, i >= count - pairs)).join("");
     refreshClocks();
     empty.hidden = list.length > 0;
     grid.hidden = list.length === 0;
@@ -262,12 +290,11 @@
   });
 
   $("#resetBtn").addEventListener("click", () => {
-    state.platform = "all";
     state.q = "";
     searchInput.value = "";
     searchClear.hidden = true;
-    $$(".chip", chipsEl).forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.key === "all")));
-    render();
+    filterBy("all");
+    searchInput.focus({ preventScroll: true });
   });
 
   /* ---------------- 页脚产品链接 ---------------- */
@@ -290,6 +317,17 @@
   const galPrev = $("#galPrev");
   const galNext = $("#galNext");
   let lastFocus = null;
+  let returnHash = "";
+  const viewer = $("#viewer");
+  const fullShot = $("#fullShot");
+  $("#zoomShot").addEventListener("click", () => {
+    fullShot.src = dImg.src;
+    fullShot.alt = dImg.alt;
+    viewer.showModal();
+  });
+  viewer.addEventListener("click", (event) => {
+    if (event.target === viewer || event.target === fullShot) viewer.close();
+  });
   let curShot = null; // { p, index }
 
   const ICON = {
@@ -307,6 +345,10 @@
     curShot = { p, index };
     dImg.src = shot.src;
     dImg.alt = `${p.name}：${shot.caption}`;
+    if (viewer.open) {
+      fullShot.src = dImg.src;
+      fullShot.alt = dImg.alt;
+    }
     $("#detailCaption").textContent = shot.caption;
     $$(".detail__thumb", $("#detailThumbs")).forEach((b, i) =>
       b.setAttribute("aria-pressed", String(i === index))
@@ -330,7 +372,7 @@
     if (!detail.open) return;
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     const t = e.target;
-    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
     e.preventDefault();
     stepShot(e.key === "ArrowRight" ? 1 : -1);
   });
@@ -339,7 +381,11 @@
     const p = PRODUCTS.find((x) => x.id === id);
     if (!p) return;
     lastFocus = document.activeElement;
+    returnHash = location.hash.startsWith("#p-") ? "products" : location.hash.slice(1);
+    dScroll.classList.toggle("has-gallery", p.shots.length > 0);
     curShot = null;
+    detail.dataset.id = id;
+    $("#detailIcon").setAttribute("href", "#ic-" + id);
     $("#detailCat").textContent = `${p.category} · ${p.platforms.join(" / ")}`;
     $("#detailTitle").textContent = `${p.name} · ${p.cn}`;
     $("#detailTagline").textContent = p.tagline;
@@ -431,7 +477,12 @@
 
   detail.addEventListener("close", () => {
     document.documentElement.classList.remove("no-scroll");
-    if (location.hash.startsWith("#p-")) setHash("");
+    if (location.hash.startsWith("#p-")) {
+      setHash(returnHash);
+      if (returnHash === "products" && lastFocus === document.body) {
+        $("#products").scrollIntoView({ behavior: "instant" });
+      }
+    }
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   });
 

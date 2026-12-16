@@ -51,8 +51,7 @@ const PRODUCTS = [
     links: {
       repo: "https://github.com/openkaiwu/Rhiza-Dev",
       docs: "https://github.com/openkaiwu/Rhiza-Dev#readme"
-    },
-    featured: true
+    }
   },
   {
     id: "netscope",
@@ -81,8 +80,7 @@ const PRODUCTS = [
       { src: "assets/img/netscope-perf.jpg", caption: "性能记录：响应性评分、高影响进程与卡顿标记" },
       { src: "assets/img/netscope-diag.jpg", caption: "网络诊断：七段链路逐节点状态与证据" },
       { src: "assets/img/netscope-insights.jpg", caption: "Insights：把 7–30 天的长期行为摊开看" }
-    ],
-    featured: true
+    ]
   },
   {
     id: "aihub",
@@ -109,8 +107,7 @@ const PRODUCTS = [
     shots: [
       { src: "assets/img/aihub-desktop.jpg", caption: "跨端便笺：离线可写，联网后补传" },
       { src: "assets/img/aihub-advisor.jpg", caption: "额度节奏助手：多用/慢用建议与重置提醒" }
-    ],
-    featured: false
+    ]
   },
   {
     id: "douyin",
@@ -145,8 +142,7 @@ const PRODUCTS = [
     links: {
       repo: "https://github.com/openkaiwu/douyin-ingest",
       docs: "https://github.com/openkaiwu/douyin-ingest#readme"
-    },
-    featured: false
+    }
   },
   {
     id: "ootd",
@@ -179,8 +175,7 @@ const PRODUCTS = [
       repo: "https://github.com/openkaiwu/OOTD",
       download: "https://github.com/openkaiwu/OOTD/releases/tag/v0.1.10",
       docs: "https://github.com/openkaiwu/OOTD/blob/main/BUILD_AND_RUN.md"
-    },
-    featured: false
+    }
   },
   {
     id: "monitorbar",
@@ -285,8 +280,7 @@ const PRODUCTS = [
       { src: "assets/img/camera-atlas.png", caption: "同一比例下的多机型、多角度对比" },
       { src: "assets/img/camera-pocket.png", caption: "并排比较便携相机的正面尺寸" },
       { src: "assets/img/camera-mobile.png", caption: "手机上的实机尺寸对比" }
-    ],
-    featured: true
+    ]
   },
   {
     id: "photovault",
@@ -313,8 +307,7 @@ const PRODUCTS = [
     shots: [
       { src: "assets/img/photovault-dark.png", caption: "深色模式下按日期浏览示例图库" },
       { src: "assets/img/photovault-timeline.png", caption: "浅色模式下查看时间线与重复副本数" }
-    ],
-    featured: true
+    ]
   }
 ];
 
