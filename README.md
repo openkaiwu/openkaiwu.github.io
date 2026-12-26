@@ -1,8 +1,8 @@
 # 开物 · OpenKaiwu 产品系列页
 
-`https://openkaiwu.github.io/` 的源码。纯静态 HTML / CSS / JS，无构建、无依赖、离线可开，直接部署到 GitHub Pages。
+[开物工具集](https://openkaiwu.github.io/) 为纯静态 HTML、CSS 和 JavaScript 页面，可离线打开。
 
-页面展示 10 款产品，功能与平台信息来自产品发布页和项目文档。产品详情可以独立展示。公开的「源码与下载」区只链接 Rhiza、DouyinIngest 和 OOTD 的 GitHub 项目。其余七款保留产品介绍，独立下载站的地址不写入本站。
+页面展示 10 款工具的用途、产品截图、版本和运行要求。所有产品均使用站内详情，不添加项目仓库、构建文档和外部下载入口。
 
 | 产品 | 说明 | 形态 |
 | --- | --- | --- |
@@ -26,6 +26,7 @@
 │   ├── css/style.css       # 全部样式；设计变量集中在 :root 与 [data-theme="dark"]
 │   ├── fonts/              # 本地标题字体和许可文本
 │   ├── js/products.js      # 产品数据、用途和平台筛选项
+│   ├── js/catalog.js       # 搜索词、兼容条件与空结果引导
 │   ├── js/app.js           # 渲染、筛选、搜索、详情弹层、主题切换
 │   └── img/                # 产品截图、插画与分享图
 ├── favicon.svg
@@ -34,7 +35,7 @@
 
 ## 维护产品
 
-修改 `assets/js/products.js` 中的 `PRODUCTS` 数组，页面会自动生成卡片、筛选计数和详情页。同步更新 `index.html` 中的无脚本列表、静态计数和分享摘要。更新公开项目的发行链接时，一并检查 `#community` 区块和组织主页。
+修改 `assets/js/products.js` 中的 `PRODUCTS` 数组，页面会自动生成卡片、筛选计数和详情页。同步更新 `index.html` 中的无脚本列表、静态计数和分享摘要。同时在 `assets/js/catalog.js` 中核实搜索词、任务示例、各平台版本和使用条件。
 
 ```js
 {
@@ -54,7 +55,6 @@
   cover: "assets/img/netscope-port.jpg",
   coverFit: "desktop",            // desktop | phone | terminal
   shots: [{ src: "assets/img/xxx.jpg", caption: "截图说明" }],
-  // links 是可选项。仅填写需要公开的 repo、download 或 docs 地址。
 }
 ```
 
@@ -67,8 +67,8 @@
 - **产品目录** 支持画廊和列表两种视图，浏览器在本地记住选择。屏幕宽度不超过 700px 时，平台筛选改用下拉菜单。
 - **筛选** 选中条件后可一键重置搜索、平台和用途。用途来自产品的 `group` 字段。选择用途或输入关键词后，平台数量随结果更新。详情页可在当前结果内切换产品。
 - **插画与字体** 首页和关于区使用两幅由 ImageGen 生成的木刻风插画。标题使用本地托管的 [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC) 700 中文字形子集，附有 [SIL Open Font License 1.1](assets/fonts/OFL.txt)。标题增加新字时需同步更新字体子集，未覆盖的字形使用系统宋体。
-- **搜索**：匹配名称、副名、简介、技术栈与能力条目；按 `/` 快速聚焦
-- **产品详情** 支持切换、放大截图，按左右方向键翻看，按 Esc 逐层关闭。详情保留功能、技术栈、使用须知和可选的外部链接。
+- **搜索** 可直接输入任务描述，例如“谁占了 8080 端口”。搜索在本机完成，结合名称、用途词、技术栈和平台要求进行匹配。没有结果时显示可用的筛选调整或搜索示例。按 / 可聚焦搜索框。
+- **产品详情** 支持切换、放大截图，按左右方向键翻看，按 Esc 逐层关闭。详情优先展示所选平台的版本、运行条件和功能限制。
 - **图标** 使用 Lucide 图标库。图标内嵌在 `index.html` 中，产品图标的 ID 为 `ic-产品标识`。许可见 [Lucide 许可](assets/lucide-LICENSE.txt)。
 - **深链**：`https://openkaiwu.github.io/#p-netscope` 可直接打开某个产品的详情
 - **明暗主题**：右上角切换，默认跟随系统，选择记录在 `localStorage`

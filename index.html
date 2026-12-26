@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>开物工具集 · OpenKaiwu</title>
-<meta name="description" content="浏览开物 OpenKaiwu 的十款工具，涵盖 AI 协作与额度管理、系统诊断、显示器控制、时区切换、摄影器材对比和本地照片整理。按平台查找工具，查看截图、运行说明和 GitHub 下载入口。" />
+<meta name="description" content="浏览开物 OpenKaiwu 的十款工具，涵盖 AI 协作与额度管理、系统诊断、显示器控制、时区切换、摄影器材对比和本地照片整理。按用途或平台查找工具，查看产品截图、系统要求与功能限制。" />
 <meta name="theme-color" content="#f4f6f3" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#101716" media="(prefers-color-scheme: dark)" />
 <link rel="canonical" href="https://openkaiwu.github.io/" />
@@ -28,10 +28,10 @@
 </script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=13" />
 <link rel="apple-touch-icon" href="favicon.svg?v=13" />
-<link rel="preload" href="assets/fonts/noto-serif-sc-display.ttf" as="font" type="font/ttf" crossorigin />
-<link rel="stylesheet" href="assets/css/style.css?v=15" />
-<script src="assets/js/products.js?v=15" defer></script>
-<script src="assets/js/app.js?v=15" defer></script>
+<link rel="stylesheet" href="assets/css/style.css?v=17" />
+<script src="assets/js/products.js?v=17" defer></script>
+<script src="assets/js/catalog.js?v=17" defer></script>
+<script src="assets/js/app.js?v=17" defer></script>
 
 <script type="application/ld+json">
 {
@@ -41,8 +41,7 @@
   "alternateName": "OpenKaiwu",
   "url": "https://openkaiwu.github.io/",
   "logo": "https://openkaiwu.github.io/favicon.svg",
-  "description": "开物（OpenKaiwu）开发面向日常工作与生活的实用工具。",
-  "sameAs": ["https://github.com/openkaiwu"]
+  "description": "开物（OpenKaiwu）开发面向日常工作与生活的实用工具。"
 }
 </script>
 </head>
@@ -68,7 +67,7 @@
   <symbol id="ic-local" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16h.01"></path><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path><path d="M21.946 12.013H2.054"></path><path d="M6 16h.01"></path></symbol>
   <symbol id="ic-evidence" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><circle cx="11.5" cy="14.5" r="2.5"></circle><path d="M13.3 16.3 15 18"></path></symbol>
   <symbol id="ic-simple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.086 18.412A2 2 0 0112.67 19H5v-7.672a2 2 0 01.586-1.414L11.75 3.75a6 6 0 118.49 8.49z"></path><path d="M16 8 2 22"></path><path d="M17.488 15H9"></path></symbol>
-  <symbol id="ic-community" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" x2="6" y1="9" y2="21"></line></symbol>
+  <symbol id="ic-compatibility" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M8.5 10l2.5 2.5 4.5-5"/></symbol>
   <symbol id="ic-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></symbol>
   <symbol id="ic-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></symbol>
   <symbol id="ic-arrowdown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></symbol>
@@ -90,16 +89,11 @@
     <nav class="head-nav" id="headNav" aria-label="站内导航">
       <a href="#top" data-spy="home">首页</a>
       <a href="#products" data-spy="products">产品目录</a>
-      <a href="#community" data-spy="community">源码与下载</a>
       <a href="#principles" data-spy="principles">设计原则</a>
       <a href="#about" data-spy="about">关于开物</a>
     </nav>
 
     <div class="head-actions">
-      <a class="icon-btn head-github" href="https://github.com/openkaiwu" target="_blank" rel="noopener" title="GitHub 组织" aria-label="GitHub 组织">
-        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M12 1.8a10.2 10.2 0 0 0-3.23 19.88c.51.09.7-.22.7-.44v-1.7c-2.84.62-3.44-1.2-3.44-1.2-.47-1.18-1.14-1.5-1.14-1.5-.93-.63.07-.62.07-.62 1.03.07 1.57 1.06 1.57 1.06.92 1.56 2.4 1.11 2.99.85.09-.66.36-1.11.65-1.37-2.27-.26-4.65-1.14-4.65-5.05 0-1.12.4-2.03 1.05-2.75-.11-.26-.46-1.3.1-2.71 0 0 .86-.28 2.81 1.05a9.7 9.7 0 0 1 5.12 0c1.95-1.33 2.8-1.05 2.8-1.05.56 1.41.21 2.45.1 2.71.65.72 1.05 1.63 1.05 2.75 0 3.92-2.38 4.79-4.66 5.04.37.32.7.94.7 1.9v2.81c0 .23.19.54.71.44A10.2 10.2 0 0 0 12 1.8Z"/></svg>
-        <span>GitHub</span>
-      </a>
       <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="headNav">
         <svg class="i-burger" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         <svg class="i-close" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
@@ -126,7 +120,7 @@
           <a class="btn btn--primary" href="#products">浏览全部工具
             <svg width="18" height="18" aria-hidden="true"><use href="#ic-arrowdown"/></svg>
           </a>
-          <a class="story-link" href="#community">源码与下载
+          <a class="story-link" href="#about">了解开物
             <svg width="16" height="16" aria-hidden="true"><use href="#ic-next"/></svg>
           </a>
         </div>
@@ -140,10 +134,16 @@
   <section class="section products" id="products" aria-labelledby="catalogTitle">
     <div class="wrap">
       <header class="catalog-head">
-        <h2 class="section__title" id="catalogTitle">产品目录<sup id="resultCount" aria-live="polite" aria-atomic="true">10</sup></h2>
+        <h2 class="section__title" id="catalogTitle" tabindex="-1">产品目录<sup id="resultCount" aria-live="polite" aria-atomic="true">10</sup></h2>
+        <div class="task-examples" id="taskExamples" role="group" aria-label="试试这些搜索" hidden>
+          <span>试试</span>
+          <button type="button">查看 AI 用量</button>
+          <button type="button">排查卡顿</button>
+          <button type="button">整理旧照片</button>
+        </div>
         <div class="search" hidden>
           <svg class="search__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.8 15.8 4 4"/></svg>
-          <input id="searchInput" type="search" placeholder="搜索工具、功能或平台" aria-label="搜索产品" autocomplete="off" spellcheck="false" />
+          <input id="searchInput" type="search" enterkeyhint="search" placeholder="搜产品名，或输入想做的事" aria-label="搜索产品" aria-controls="grid empty" maxlength="160" autocomplete="off" spellcheck="false" />
           <button class="search__clear" id="searchClear" type="button" aria-label="清空搜索" hidden>
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
           </button>
@@ -181,18 +181,25 @@
       <div class="grid" id="grid"></div>
 
       <div class="empty" id="empty" hidden>
-        <svg width="34" height="34" aria-hidden="true"><use href="#ic-evidence"/></svg>
-        <p>没有符合这些条件的产品，试试其他平台或用途。</p>
-        <button class="btn btn--ghost btn--sm" type="button" id="resetBtn">清除筛选条件</button>
+        <span class="empty__icon"><svg width="26" height="26" aria-hidden="true"><use href="#ic-evidence"/></svg></span>
+        <div role="status" aria-atomic="true">
+          <h3 id="emptyTitle"></h3>
+          <p id="emptyText"></p>
+        </div>
+        <div id="emptyChoices"></div>
+        <div class="empty__actions">
+          <button type="button" id="editQuery">修改搜索词</button>
+          <button type="button" id="resetBtn">清除筛选条件</button>
+        </div>
       </div>
 
       <noscript>
         <ul class="noscript-list">
-          <li><a href="https://github.com/openkaiwu/Rhiza-Dev">Rhiza · 根系</a> — 面向长期协作的上下文工作空间</li>
+          <li><strong>Rhiza · 根系</strong> — 面向长期协作的上下文工作空间</li>
           <li><strong>NetScope</strong> — 在 Windows 和 Mac 桌面或 Linux 和 Mac 终端查看端口、进程与系统负载。</li>
           <li><strong>AI Hub</strong> — 在电脑、手机和网页上查看 AI 剩余额度，对比用量并设置提醒。</li>
-          <li><a href="https://github.com/openkaiwu/douyin-ingest">DouyinIngest</a> — 抖音采集、转写与 Word 交付流水线</li>
-          <li><a href="https://github.com/openkaiwu/OOTD">OOTD</a> — 本地衣橱与穿搭推荐</li>
+          <li><strong>DouyinIngest</strong> — 抖音采集、转写与 Word 交付流水线</li>
+          <li><strong>OOTD</strong> — 本地衣橱与穿搭推荐</li>
           <li><strong>MonitorBar</strong> — 从 macOS 菜单栏或 Windows 托盘调节亮度、色温并查看屏幕时间。</li>
           <li><strong>Local Memory Hub · 长期记忆</strong> — 在 Windows 上管理项目摘要和原文，支持 Codex 只读查阅。</li>
           <li><strong>时区切换</strong> — 在 Android 手机上快速切换北京时间和洛杉矶时间。</li>
@@ -200,44 +207,6 @@
           <li><strong>PhotoVault · 光影档案库</strong> — 在 Windows 上按时间浏览多块硬盘中的照片，支持中文搜图和照片查重。</li>
         </ul>
       </noscript>
-    </div>
-  </section>
-
-  <section class="section community" id="community" aria-labelledby="communityTitle">
-    <div class="wrap community__layout">
-      <div class="community__intro">
-        <h2 class="section__title" id="communityTitle">源码与下载</h2>
-        <p>想在本机运行项目？先读安装说明，再下载主分支源码。安卓用户可以直接试用 OOTD 预览版。</p>
-        <a class="story-link" href="https://github.com/orgs/openkaiwu/repositories">浏览全部仓库
-          <svg width="16" height="16" aria-hidden="true"><use href="#ic-go"/></svg>
-        </a>
-      </div>
-      <ul class="project-links">
-        <li>
-          <div>
-            <h3><a href="https://github.com/openkaiwu/Rhiza-Dev">Rhiza · 根系 <svg width="16" height="16" aria-hidden="true"><use href="#ic-go"/></svg></a></h3>
-            <p>分支对话与项目图谱 · Web</p>
-          </div>
-          <a class="guide" href="https://github.com/openkaiwu/Rhiza-Dev#在本机体验" aria-label="Rhiza 本机运行说明">本机运行</a>
-          <a class="btn btn--sm btn--ghost" href="https://github.com/openkaiwu/Rhiza-Dev/archive/refs/heads/main.zip" aria-label="下载 Rhiza 主分支源码 ZIP">源码 ZIP<svg width="16" height="16" aria-hidden="true"><use href="#ic-arrowdown"/></svg></a>
-        </li>
-        <li>
-          <div>
-            <h3><a href="https://github.com/openkaiwu/douyin-ingest">DouyinIngest <svg width="16" height="16" aria-hidden="true"><use href="#ic-go"/></svg></a></h3>
-            <p>视频转写与文档导出 · Python</p>
-          </div>
-          <a class="guide" href="https://github.com/openkaiwu/douyin-ingest#快速开始" aria-label="DouyinIngest 快速开始">快速开始</a>
-          <a class="btn btn--sm btn--ghost" href="https://github.com/openkaiwu/douyin-ingest/archive/refs/heads/main.zip" aria-label="下载 DouyinIngest 主分支源码 ZIP">源码 ZIP<svg width="16" height="16" aria-hidden="true"><use href="#ic-arrowdown"/></svg></a>
-        </li>
-        <li>
-          <div>
-            <h3><a href="https://github.com/openkaiwu/OOTD">OOTD · 明天穿什么 <svg width="16" height="16" aria-hidden="true"><use href="#ic-go"/></svg></a></h3>
-            <p>本地衣橱与穿搭推荐 · Android 8+</p>
-          </div>
-          <a class="guide" href="https://github.com/openkaiwu/OOTD/blob/main/BUILD_AND_RUN.md" aria-label="OOTD 构建说明">构建说明</a>
-          <a class="btn btn--sm btn--primary" href="https://github.com/openkaiwu/OOTD/releases/tag/v0.1.10" aria-label="前往 GitHub 下载 OOTD 安卓预览版">预览版 APK<svg width="16" height="16" aria-hidden="true"><use href="#ic-go"/></svg></a>
-        </li>
-      </ul>
     </div>
   </section>
 
@@ -262,9 +231,9 @@
           <p>要把屏幕调暗一点，打开菜单栏或系统托盘里的 MonitorBar，拖动亮度滑块就好。</p>
         </article>
         <article class="principle">
-          <svg width="25" height="25" aria-hidden="true"><use href="#ic-community"/></svg>
-          <h3>开放共建</h3>
-          <p>在已公开的项目里，你可以报告问题、提出改进建议，也可以直接提交代码。</p>
+          <svg width="25" height="25" aria-hidden="true"><use href="#ic-compatibility"/></svg>
+          <h3>明确边界</h3>
+          <p>同一款工具在不同平台上，功能可能不同。选中 Linux，就能看到 NetScope 只提供命令行版。</p>
         </article>
       </div>
     </div>
@@ -283,9 +252,6 @@
           <p>“此书于功名进取，毫不相关也。”</p>
           <cite>宋应星《天工开物》序</cite>
         </blockquote>
-        <a class="story-link" href="https://github.com/openkaiwu" target="_blank" rel="noopener">在 GitHub 上了解开物
-          <svg width="16" height="16" aria-hidden="true"><use href="#ic-go"/></svg>
-        </a>
       </div>
     </div>
   </section>
@@ -310,11 +276,11 @@
           <ul id="footProducts"></ul>
         </div>
         <div>
-          <h4>资源</h4>
+          <h4>站内导航</h4>
           <ul>
-            <li><a href="https://github.com/openkaiwu" target="_blank" rel="noopener">GitHub 组织</a></li>
-            <li><a href="#community">源码与下载</a></li>
-            <li><a href="https://github.com/orgs/openkaiwu/repositories" target="_blank" rel="noopener">全部仓库</a></li>
+            <li><a href="#products">产品目录</a></li>
+            <li><a href="#principles">设计原则</a></li>
+            <li><a href="#about">关于开物</a></li>
           </ul>
         </div>
       </nav>
@@ -351,7 +317,10 @@
         <p class="detail__tagline" id="detailTagline"></p>
       </div>
       <div class="detail__badges" id="detailBadges"></div>
-      <div class="detail__actions" id="detailActions"></div>
+      <div class="compat" id="detailCompat" hidden>
+        <svg width="17" height="17" aria-hidden="true"><use href="#ic-monitorbar"/></svg>
+        <div><strong id="compatTitle"></strong><p id="compatText"></p></div>
+      </div>
     </div>
 
     <div class="detail__gallery" id="detailGallery">

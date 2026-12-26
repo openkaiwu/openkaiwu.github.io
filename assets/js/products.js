@@ -1,7 +1,7 @@
 /* ============================================================
    开物 · 产品数据
    ------------------------------------------------------------
-   产品资料来自发布页与项目文档。介绍页可以不提供外部链接。
+   产品资料来自发布页与项目文档。目录展示介绍、使用条件与截图。
    字段说明：
    - id         锚点标识（唯一）
    - name       产品名
@@ -17,7 +17,6 @@
    - limits     当前边界（如实说明）
    - cover      封面图，coverFit = desktop | phone | terminal | clocks
    - shots      详情页截图（{ src, caption }）
-   - links      可选，未公开的地址不填入数据
    ============================================================ */
 
 const PRODUCTS = [
@@ -49,11 +48,7 @@ const PRODUCTS = [
     shots: [
       { src: "assets/img/rhiza-graph.jpg", caption: "对话图谱：可见节点与它们之间的引用关系" },
       { src: "assets/img/rhiza-context.jpg", caption: "一次回答的上下文账本：用了什么、为什么用、排除了什么" }
-    ],
-    links: {
-      repo: "https://github.com/openkaiwu/Rhiza-Dev",
-      docs: "https://github.com/openkaiwu/Rhiza-Dev#readme"
-    }
+    ]
   },
   {
     id: "netscope",
@@ -143,11 +138,7 @@ const PRODUCTS = [
       ["$", "douyin-ingest doctor --profile agent"],
       ["$", "douyin-ingest 'https://v.douyin.com/xxxx/' --json"]
     ],
-    shots: [],
-    links: {
-      repo: "https://github.com/openkaiwu/douyin-ingest",
-      docs: "https://github.com/openkaiwu/douyin-ingest#readme"
-    }
+    shots: []
   },
   {
     id: "ootd",
@@ -176,12 +167,7 @@ const PRODUCTS = [
     shots: [
       { src: "assets/img/ootd-home.jpg", caption: "首页：天气、衣橱入口与今日灵感" },
       { src: "assets/img/ootd-outfits.jpg", caption: "穿搭：每日三套与穿过的记录" }
-    ],
-    links: {
-      repo: "https://github.com/openkaiwu/OOTD",
-      download: "https://github.com/openkaiwu/OOTD/releases/tag/v0.1.10",
-      docs: "https://github.com/openkaiwu/OOTD/blob/main/BUILD_AND_RUN.md"
-    }
+    ]
   },
   {
     id: "monitorbar",

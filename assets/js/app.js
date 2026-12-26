@@ -1,6 +1,6 @@
 /* ==========================================================================
    开物 · 页面交互
-   依赖 products.js 中的 PRODUCTS / PLATFORM_FILTERS
+   依赖 products.js 与 catalog.js
    ========================================================================== */
 (function () {
   "use strict";
@@ -111,9 +111,9 @@
   const chips = $$(".chip", chipsEl);
   PLATFORM_FILTERS.forEach(({key, label}) => select.add(new Option(label, key)));
 
-  function updateCounts(candidates) {
+  function updateCounts(candidates, supported) {
     PLATFORM_FILTERS.forEach(({key, label}, i) => {
-      const n = key === "all" ? candidates.length : candidates.filter((p) => p.platforms.includes(key)).length;
+      const n = key === "all" ? candidates.length : candidates.filter((p) => supported(p, key)).length;
       $(".chip__count", chips[i]).textContent = n;
       select.options[i].text = `${key === "all" ? "全部平台" : label} · ${n}`;
     });
@@ -139,11 +139,12 @@
   const searchClear = $("#searchClear");
 
   const onSearch = () => {
-    state.q = searchInput.value.trim().toLowerCase();
+    state.q = searchInput.value.trim();
     searchClear.hidden = state.q.length === 0;
     showResults();
   };
-  searchInput.addEventListener("input", onSearch);
+  searchInput.addEventListener("input", e => { if (!e.isComposing) onSearch(); });
+  searchInput.addEventListener("compositionend", onSearch);
   searchClear.addEventListener("click", () => {
     searchInput.value = "";
     onSearch();
@@ -151,6 +152,12 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    if (e.key === "Enter" && e.target === searchInput && matchMedia("(pointer: coarse)").matches) {
+      e.preventDefault();
+      searchInput.blur();
+      return;
+    }
     if (e.key === "Escape" && e.target === searchInput && state.q) {
       e.preventDefault();
       searchClear.click();
@@ -216,7 +223,7 @@
     if (!document.hidden) refreshClocks();
   });
 
-  const coverHTML = (p) => {
+  const coverHTML = (p, terminal) => {
     if (p.coverFit === "clocks") {
       return `<div class="card__cover" data-fit="clocks">${cities.map(({name}) =>
         `<div class="city-clock"><span>${esc(name)}</span><time></time><small></small></div>`
@@ -238,42 +245,70 @@
       `<img class="phone-alt" src="${esc(p.shots[1].src)}" alt="" loading="lazy" decoding="async" />` : "";
     return `<div class="card__cover" data-fit="${fit}">
       ${companion}
+      ${terminal ? '<span class="cover-note">桌面版示例</span>' : ""}
       <img src="${esc(p.cover)}" alt="${esc(p.name)} 界面截图" loading="lazy" decoding="async" />
     </div>`;
   };
 
   const cardHTML = (p, wide) => {
     const id = esc(p.id);
+    const info = Catalog.support(p, activeContext.platform, activeContext.features);
     return `<article class="card${wide ? " card--wide" : ""}" data-id="${id}">
-      ${coverHTML(p)}
+      ${coverHTML(p, info.terminal)}
       <div class="card__body">
         <h3 class="card__name">
-          <button class="card__open" type="button" data-open="${id}" aria-haspopup="dialog">
+          <button class="card__open" type="button" data-open="${id}" aria-haspopup="dialog" aria-describedby="desc-${id} meta-${id}">
             <span class="card__icon"><svg width="20" height="20" aria-hidden="true"><use href="#ic-${id}"/></svg></span>
             <span class="card__title">${esc(p.name)}<small>${esc(p.cn)}</small></span>
           </button>
         </h3>
-        <p class="card__desc">${esc(p.tagline)}</p>
-        <div class="card__meta">
-          <span class="platforms">${p.platforms.map(esc).join(" · ")}</span>
-          ${p.status.tone !== "stable" ? `<span class="card__state">${esc(p.status.label)}</span>` : ""}
+        <p class="card__desc" id="desc-${id}">${esc(info.tagline)}</p>
+        <div class="card__meta" id="meta-${id}">
+          <span class="platforms${info.selected ? " platforms--selected" : ""}">${esc(info.label)}</span>
+          ${info.status.tone !== "stable" && !info.statusInLabel ? `<span class="card__state">${esc(info.status.label)}</span>` : ""}
         </div>
         <svg class="card__go" width="19" height="19" aria-hidden="true"><use href="#ic-go"/></svg>
       </div>
     </article>`;
   };
 
-  const match = (p) => {
-    if (state.group !== "all" && state.group !== p.group) return false;
-    if (!state.q) return true;
-    const hay = [p.id, p.name, p.cn, p.tagline, p.category, p.group, p.summary, p.status.label, p.version,
-      p.links?.repo ? "源码 GitHub 仓库" : "", p.links?.download ? "下载 APK" : "",
-      p.platforms.includes("Android") ? "安卓" : "", p.platforms.includes("Web") ? "网页" : ""]
-      .concat(p.stack, p.platforms, p.highlights)
-      .join(" ")
-      .toLowerCase() + " " + p.name.toLowerCase().replace(/\s/g, "");
-    return state.q.split(/\s+/).every((w) => hay.includes(w));
-  };
+  // 平台和用途是显式条件，输入中的平台只用于本次搜索，不改动筛选控件。
+  let activeContext = {};
+  const examples = $("#taskExamples");
+  function changeSearch(change) {
+    if ("q" in change) searchInput.value = change.q;
+    if ("group" in change) state.group = purpose.value = change.group;
+    state.q = searchInput.value.trim();
+    searchClear.hidden = !state.q;
+    filterBy(change.platform || state.platform);
+    // 触屏点击示例后不自动唤起软键盘，避免遮住搜索结果。
+    const focus = matchMedia("(pointer: coarse)").matches ? $("#catalogTitle") : searchInput;
+    focus.focus({preventScroll: true});
+  }
+
+  examples.addEventListener("click", e => {
+    const button = e.target.closest("button");
+    if (button) changeSearch({q: button.textContent});
+  });
+  $("#editQuery").addEventListener("click", () => {
+    searchInput.focus();
+    searchInput.select();
+  });
+
+  function showRecovery(result) {
+    const tip = Catalog.recovery(state, result);
+    $("#emptyTitle").textContent = tip.title;
+    $("#emptyText").textContent = tip.text;
+    $("#editQuery").hidden = !state.q;
+    $("#emptyChoices").replaceChildren(...tip.options.map(({label, change}, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn--sm " + (tip.examples || i ? "btn--ghost" : "btn--primary");
+      button.textContent = label;
+      button.addEventListener("click", () => changeSearch(change));
+      return button;
+    }));
+  }
 
   function showResults() {
     const catalog = $("#products");
@@ -286,9 +321,15 @@
   }
 
   function render() {
-    const candidates = PRODUCTS.filter(match);
-    updateCounts(candidates);
-    const list = candidates.filter((p) => state.platform === "all" || p.platforms.includes(state.platform));
+    const result = Catalog.search(state.q);
+    const candidates = Catalog.select(result, {...state, platform: "all"});
+    updateCounts(candidates, result.supported);
+    const list = Catalog.select(result, state);
+    const platform = result.platforms.includes("CLI") ? "CLI" : state.platform !== "all" ? state.platform :
+      result.platforms.length === 1 ? result.platforms[0] : "all";
+    activeContext = {platform, features: result.features};
+    examples.hidden = Boolean(state.q) || state.platform !== "all" || state.group !== "all";
+    if (!list.length) showRecovery(result);
     const count = list.length;
     $("#resultCount").textContent = count;
     const filters = [state.platform, state.group].filter(key => key !== "all");
@@ -306,17 +347,12 @@
 
   grid.addEventListener("click", (e) => {
     const card = e.target.closest(".card");
-    if (card) openDetail(card.dataset.id, $$(".card", grid).map((el) => el.dataset.id));
+    if (card) openDetail(card.dataset.id, $$(".card", grid).map((el) => el.dataset.id), false, activeContext);
   });
 
 
   function resetFilters() {
-    state.q = "";
-    state.group = purpose.value = "all";
-    searchInput.value = "";
-    searchClear.hidden = true;
-    filterBy("all");
-    searchInput.focus({ preventScroll: true });
+    changeSearch({q: "", group: "all", platform: "all"});
   }
   $("#resetBtn").addEventListener("click", resetFilters);
   $("#clearFilters").addEventListener("click", resetFilters);
@@ -343,6 +379,7 @@
   let lastFocus = null;
   const allIds = PRODUCTS.map((p) => p.id);
   let detailIds = allIds;
+  let detailContext = {};
   let pushedDetail = false;
   const previous = $("#prevProduct");
   const next = $("#nextProduct");
@@ -358,15 +395,6 @@
   });
   let curShot = null; // { p, index }
 
-  const ICON = {
-    github:
-      '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 1.8a10.2 10.2 0 0 0-3.23 19.88c.51.09.7-.22.7-.44v-1.7c-2.84.62-3.44-1.2-3.44-1.2-.47-1.18-1.14-1.5-1.14-1.5-.93-.63.07-.62.07-.62 1.03.07 1.57 1.06 1.57 1.06.92 1.56 2.4 1.11 2.99.85.09-.66.36-1.11.65-1.37-2.27-.26-4.65-1.14-4.65-5.05 0-1.12.4-2.03 1.05-2.75-.11-.26-.46-1.3.1-2.71 0 0 .86-.28 2.81 1.05a9.7 9.7 0 0 1 5.12 0c1.95-1.33 2.8-1.05 2.8-1.05.56 1.41.21 2.45.1 2.71.65.72 1.05 1.63 1.05 2.75 0 3.92-2.38 4.79-4.66 5.04.37.32.7.94.7 1.9v2.81c0 .23.19.54.71.44A10.2 10.2 0 0 0 12 1.8Z"/></svg>',
-    download:
-      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20h16"/></svg>',
-    doc:
-      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg>'
-  };
-
   function setShot(index, p) {
     const shot = p.shots[index];
     if (!shot) return;
@@ -377,7 +405,7 @@
       fullShot.src = dImg.src;
       fullShot.alt = dImg.alt;
     }
-    $("#detailCaption").textContent = shot.caption;
+    $("#detailCaption").textContent = (detail.dataset.terminal === "true" ? "桌面版示例 · " : "") + shot.caption;
     $$(".detail__thumb", $("#detailThumbs")).forEach((b, i) =>
       b.setAttribute("aria-pressed", String(i === index))
     );
@@ -410,14 +438,18 @@
   });
 
   // 详情只占一个历史记录。切换产品时保留当前筛选顺序和原来的滚动位置。
-  function openDetail(id, ids = allIds, fromUrl = false) {
+  function openDetail(id, ids = allIds, fromUrl = false, context = {}) {
     if (!ids.includes(id)) return;
     detailIds = ids;
+    detailContext = {
+      platform: PLATFORM_FILTERS.some(item => item.key === context.platform) ? context.platform : "all",
+      features: context.features || {}
+    };
     lastFocus = document.activeElement;
     pushedDetail = false;
     if (!fromUrl) {
       try {
-        history.pushState({ products: ids }, "", "#p-" + id);
+        history.pushState({ products: ids, context: detailContext }, "", "#p-" + id);
         pushedDetail = true;
       } catch { setHash("p-" + id); }
     }
@@ -451,10 +483,15 @@
     $("#detailIcon").setAttribute("href", "#ic-" + id);
     $("#detailCat").textContent = `${p.category} · ${p.platforms.join(" / ")}`;
     $("#detailTitle").innerHTML = `<span>${esc(p.name)}</span> <small>${esc(p.cn)}</small>`;
-    $("#detailTagline").textContent = p.tagline;
+    const info = Catalog.support(p, detailContext.platform, detailContext.features);
+    detail.dataset.terminal = String(info.terminal);
+    $("#detailTagline").textContent = info.tagline;
     $("#detailBadges").innerHTML =
-      `<span class="status" data-tone="${esc(p.status.tone)}">${esc(p.status.label)}</span>` +
-      `<span class="detail__ver">${esc(p.version)}</span>`;
+      `<span class="status" data-tone="${esc(info.status.tone)}">${esc(info.status.label)}</span>` +
+      `<span class="detail__ver">${esc(info.version)}</span>`;
+    $("#detailCompat").hidden = !info.summary;
+    $("#compatTitle").textContent = info.title;
+    $("#compatText").textContent = info.summary;
 
     // 截图区
     const gallery = $("#detailGallery");
@@ -496,21 +533,6 @@
     $("#detailPlatforms").innerHTML = p.platforms.map((t) => `<li>${esc(t)}</li>`).join("");
     $("#detailLimits").textContent = p.limits;
 
-    const actions = [];
-    if (p.links?.download)
-      actions.push(
-        `<a class="btn btn--primary" href="${esc(p.links.download)}" target="_blank" rel="noopener">${ICON.download}下载 APK</a>`
-      );
-    if (p.links?.repo)
-      actions.push(
-        `<a class="btn ${p.links.download ? "btn--ghost" : "btn--primary"}" href="${esc(p.links.repo)}" target="_blank" rel="noopener">${ICON.github}源码仓库</a>`
-      );
-    if (p.links?.docs)
-      actions.push(
-        `<a class="btn btn--ghost" href="${esc(p.links.docs)}" target="_blank" rel="noopener">${ICON.doc}${p.id === "ootd" ? "构建说明" : "使用文档"}</a>`
-      );
-    $("#detailActions").innerHTML = actions.join("");
-
     dScroll.scrollTop = 0;
   }
 
@@ -534,6 +556,8 @@
   });
 
   detail.addEventListener("close", () => {
+    // 快速后退再前进时，上一次的异步 close 事件可能晚于新详情的打开。
+    if (detail.open) return;
     document.documentElement.classList.remove("no-scroll");
     if (location.hash.startsWith("#p-")) {
       if (pushedDetail) history.back();
@@ -557,7 +581,7 @@
     else {
       const ids = e.state?.products;
       const valid = Array.isArray(ids) && ids.includes(id) && ids.every((item) => allIds.includes(item));
-      openDetail(id, valid ? ids : allIds, true);
+      openDetail(id, valid ? ids : allIds, true, valid ? e.state.context : {});
       pushedDetail = valid;
     }
   });
@@ -565,6 +589,12 @@
   /* ---------------- 启动 ---------------- */
   render();
   tick();
+
+  // 旧版页面的书签仍落在产品目录，避免跳回首屏。
+  if (location.hash === "#community") {
+    setHash("products");
+    $("#products").scrollIntoView({block: "start", behavior: "instant"});
+  }
 
   // 支持直接分享某个产品：#p-netscope
   const deep = (location.hash || "").match(/^#p-([\w-]+)$/);

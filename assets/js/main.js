@@ -39,9 +39,6 @@
       .join("");
 
     var links = [];
-    if (product.repo) {
-      links.push('<a href="' + escapeHtml(product.repo) + '" target="_blank" rel="noopener">源码</a>');
-    }
     if (product.demo) {
       links.push('<a href="' + escapeHtml(product.demo) + '" target="_blank" rel="noopener">演示</a>');
     }
@@ -58,11 +55,7 @@
       (statusText ? '<span class="badge badge--status ' + statusClass + '">' + escapeHtml(statusText) + "</span>" : "") +
       "</span>" +
       "</div>" +
-      '<h3 class="card__name"><a href="' +
-      (product.repo ? escapeHtml(product.repo) : "#") +
-      '" target="_blank" rel="noopener">' +
-      escapeHtml(product.name) +
-      "</a></h3>" +
+      '<h3 class="card__name">' + escapeHtml(product.name) + "</h3>" +
       '<p class="card__desc">' + escapeHtml(product.description || "") + "</p>" +
       (tags ? '<div class="card__tags">' + tags + "</div>" : "") +
       (links.length ? '<div class="card__links">' + links.join("") + "</div>" : "") +
