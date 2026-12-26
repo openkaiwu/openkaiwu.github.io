@@ -266,10 +266,12 @@
   const match = (p) => {
     if (state.group !== "all" && state.group !== p.group) return false;
     if (!state.q) return true;
-    const hay = [p.name, p.cn, p.tagline, p.category, p.group, p.summary, p.status.label, p.version]
+    const hay = [p.id, p.name, p.cn, p.tagline, p.category, p.group, p.summary, p.status.label, p.version,
+      p.links?.repo ? "源码 GitHub 仓库" : "", p.links?.download ? "下载 APK" : "",
+      p.platforms.includes("Android") ? "安卓" : "", p.platforms.includes("Web") ? "网页" : ""]
       .concat(p.stack, p.platforms, p.highlights)
       .join(" ")
-      .toLowerCase();
+      .toLowerCase() + " " + p.name.toLowerCase().replace(/\s/g, "");
     return state.q.split(/\s+/).every((w) => hay.includes(w));
   };
 
@@ -289,6 +291,10 @@
     const list = candidates.filter((p) => state.platform === "all" || p.platforms.includes(state.platform));
     const count = list.length;
     $("#resultCount").textContent = count;
+    const filters = [state.platform, state.group].filter(key => key !== "all");
+    if (state.q) filters.push(`“${searchInput.value.trim()}”`);
+    $("#filterSummary").hidden = !count || filters.length === 0;
+    $("#filterText").textContent = `${filters.join(" · ")}　${count} 款工具`;
     // 不足三列时，末尾两张或四张改为两列布局。
     const pairs = count % 3 === 2 ? 2 : count % 3 === 1 && count > 1 ? 4 : 0;
     grid.innerHTML = list.map((p, i) => cardHTML(p, i >= count - pairs)).join("");
@@ -304,14 +310,16 @@
   });
 
 
-  $("#resetBtn").addEventListener("click", () => {
+  function resetFilters() {
     state.q = "";
     state.group = purpose.value = "all";
     searchInput.value = "";
     searchClear.hidden = true;
     filterBy("all");
     searchInput.focus({ preventScroll: true });
-  });
+  }
+  $("#resetBtn").addEventListener("click", resetFilters);
+  $("#clearFilters").addEventListener("click", resetFilters);
 
   /* ---------------- 页脚产品链接 ---------------- */
   $("#footProducts").innerHTML = PRODUCTS.map(
@@ -489,19 +497,17 @@
     $("#detailLimits").textContent = p.limits;
 
     const actions = [];
-    if (p.links?.repo)
-      actions.push(
-        `<a class="btn btn--primary" href="${esc(p.links.repo)}" target="_blank" rel="noopener">${ICON.github}源码仓库</a>`
-      );
     if (p.links?.download)
       actions.push(
-        `<a class="btn btn--ghost" href="${esc(p.links.download)}" target="_blank" rel="noopener">${ICON.download}下载 ${esc(
-          p.version
-        )}</a>`
+        `<a class="btn btn--primary" href="${esc(p.links.download)}" target="_blank" rel="noopener">${ICON.download}下载 APK</a>`
+      );
+    if (p.links?.repo)
+      actions.push(
+        `<a class="btn ${p.links.download ? "btn--ghost" : "btn--primary"}" href="${esc(p.links.repo)}" target="_blank" rel="noopener">${ICON.github}源码仓库</a>`
       );
     if (p.links?.docs)
       actions.push(
-        `<a class="btn btn--ghost" href="${esc(p.links.docs)}" target="_blank" rel="noopener">${ICON.doc}使用文档</a>`
+        `<a class="btn btn--ghost" href="${esc(p.links.docs)}" target="_blank" rel="noopener">${ICON.doc}${p.id === "ootd" ? "构建说明" : "使用文档"}</a>`
       );
     $("#detailActions").innerHTML = actions.join("");
 

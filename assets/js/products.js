@@ -26,13 +26,13 @@ const PRODUCTS = [
     group: "AI 与效率",
     name: "Rhiza",
     cn: "根系",
-    tagline: "让 AI 理解你正在推进的整件事",
+    tagline: "从一句话分出新讨论，回看每次回答用过哪些材料",
     category: "AI 协作",
     platforms: ["Web"],
     status: { label: "早期预览", tone: "preview" },
     version: "Early Preview",
     summary:
-      "把线性聊天变成可分支、可组合、可追溯的工作网络。每次模型调用都会冻结一份上下文凭证，模型读取了什么，终于说得清。",
+      "在项目图谱里把相关对话连起来。选中一段话就能另开讨论，回到主线后，可以核对模型回答时读到了哪些记录和文件。",
     highlights: [
       "分支对话：从任意消息或选中文字开一条支线，结论成型后选择性合并回主线",
       "工作图谱：讨论、来源、引用与合并关系构成可导航的图，支持搜索、缩放与布局持久化",
@@ -118,7 +118,7 @@ const PRODUCTS = [
     group: "摄影与内容",
     name: "DouyinIngest",
     cn: "抖音内容流水线",
-    tagline: "从热门视频到逐字稿，再到一份 Word",
+    tagline: "在本机转写抖音视频，整理成 Word 文档",
     category: "内容生产",
     platforms: ["CLI"],
     status: { label: "可用", tone: "stable" },
@@ -154,7 +154,7 @@ const PRODUCTS = [
     group: "日常生活",
     name: "OOTD",
     cn: "明天穿什么",
-    tagline: "把衣橱装进手机，明天交给你决定",
+    tagline: "按天气和场合，从自己的衣橱搭配明天的穿着",
     category: "生活",
     platforms: ["Android"],
     status: { label: "预览版", tone: "beta" },
@@ -301,7 +301,7 @@ const PRODUCTS = [
     category: "照片管理",
     platforms: ["Windows"],
     status: { label: "可用", tone: "stable" },
-    version: "v2.1.0",
+    version: "v2.1.3",
     summary:
       "照片散落在电脑和旧硬盘里，也能按拍摄日期一起浏览。添加照片目录后，可用中文描述画面来找图，再核对同一张照片保存在哪些位置。",
     highlights: [
